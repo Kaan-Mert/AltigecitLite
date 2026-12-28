@@ -1,5 +1,15 @@
 # Sürüm notları
 
+## 1.7.5
+
+- Discord kapatıldıktan sonra otomatik yakalama kapatılırsa Discord kapalı kalmıyor, yeniden açılıyor.
+- Virüs tarayıcısı yeni bir kısayolu ya da site listesini kısa süre açık tutarsa kurulum durmuyor, yeniden deniyor.
+- Kurulum penceresi X ve Esc ile kapatılabiliyor. Güncellemede düğme “Güncelle” yazıyor.
+- Altıgeçit Lite yönetici olarak açıkken kurulum ve kaldırma çökmüyor, uygulamanın açık olduğunu söylüyor.
+- “Discord’u aç” ve “Kaydet” düğmelerinde klavye odağı görünüyor.
+- IP adresine ya da bozuk bir ada yapılan istekler bağlantı kurulmadan reddediliyor.
+- Kullanıcı adında ’ gibi bir tırnak olduğunda kaldırma sonrası geçici dosyalar da siliniyor.
+
 ## 1.7.4
 
 - README üç adımda kurulum anlatıyor, indirme düğmesi son sürümün sayfasını açıyor.

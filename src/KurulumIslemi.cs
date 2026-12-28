@@ -158,7 +158,7 @@ static class KurulumIslemi
                     o.KisayolYap(taslak, o.Exe);
                     var icerik = File.ReadAllBytes(taslak);
                     if (!Ayni(Oku(k), onceki.Kisayollar[k])) throw new IOException(Dil.Sec("Kısayol başka bir uygulamada değişti.", "Another app changed the shortcut."));
-                    File.Move(taslak, k, overwrite: onceki.Kisayollar[k] != null);
+                    GuvenliDosya.Tekrarla(() => File.Move(taslak, k, overwrite: onceki.Kisayollar[k] != null));
                     onceki.YazilanDosyalar[k] = icerik;
                 }
                 finally { GuvenliDosya.Sil(taslak); }
@@ -173,7 +173,7 @@ static class KurulumIslemi
                 KaydiYaz(KaldirmaKaydi, ad, onceki.Kaldirma?.GetValueOrDefault(ad), deger);
             }
             o.Adim("baslangic");
-            if (baslat || onceki.Run?.Deger as string == Baslangic.Komut(o.Exe))
+            if (baslat || Baslangic.Bizim(onceki.Run, o.Exe))
             {
                 KaydiYaz(Baslangic.Liste, Baslangic.Ad, onceki.Run,
                     baslat ? new(Baslangic.Komut(o.Exe), RegistryValueKind.String) : null);
@@ -194,7 +194,7 @@ static class KurulumIslemi
         try
         {
             File.WriteAllBytes(gecici, icerik);
-            File.Move(gecici, yol, overwrite: degistir);
+            GuvenliDosya.Tekrarla(() => File.Move(gecici, yol, overwrite: degistir)); // yeni dosyayı virüs tarayıcısı kısa süre tutabilir
         }
         finally { GuvenliDosya.Sil(gecici); }
     }
@@ -276,7 +276,7 @@ static class KurulumIslemi
             if (File.Exists(yol)) GuvenliDosya.Tekrarla(() => File.Delete(yol));
             return !File.Exists(yol);
         }
-        if (!Ayni(Oku(yol), onceki)) GuvenliDosya.Tekrarla(() => DosyaYaz(yol, onceki, true));
+        if (!Ayni(Oku(yol), onceki)) DosyaYaz(yol, onceki, true);
         return Ayni(Oku(yol), onceki);
     }
 

@@ -129,7 +129,7 @@ static class Proxy
             host = hedef[..ikiNokta].ToLowerInvariant().TrimEnd('.');
 
             // Windows'un PAC kuralı sadece tavsiyedir; Altıgeçit Lite'a doğrudan bağlanan program da aynı listeye uymalı.
-            string? red = yerelTest ? null : !Listede(host) ? Dil.Sec("listede yok, engellendi", "blocked, not on the site list")
+            string? red = yerelTest ? null : !AdGecerli(host) || !Listede(host) ? Dil.Sec("listede yok, engellendi", "blocked, not on the site list")
                 : !portlar.Contains(port) ? string.Format(Dil.Sec("{0} portuna izin yok, engellendi", "blocked, port {0} is not allowed"), port) : null;
             if (red != null)
             {
@@ -286,6 +286,9 @@ static class Proxy
                                     or OperationCanceledException or TimeoutException) { } // bağlantı koptu: olağan
         catch (Exception e) { Log(host, string.Format(Dil.Sec("beklenmeyen hata: {0}", "unexpected error: {0}"), e)); }
     }
+
+    // PAC'tan gelen her istek bir alan adı taşır. IP ya da bozuk ad, DNS'e ve bağlantıya geçmeden reddedilir.
+    public static bool AdGecerli(string host) => host.Length <= 253 && Uri.CheckHostName(host) == UriHostNameType.Dns;
 
     const string Yasak = "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
 

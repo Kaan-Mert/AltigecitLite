@@ -38,11 +38,8 @@ static class Istatistik
             Baglanti += x.Baglanti; Acik += x.Acik; Yanit += x.Yanit; IkiYon12 += x.IkiYon12; IkiYon13 += x.IkiYon13;
             IkiYonBilinmeyen += x.IkiYonBilinmeyen; ErkenKesildi += x.ErkenKesildi; Birakildi += x.Birakildi; Bilinmiyor += x.Bilinmiyor;
             SonradanKesildi += x.SonradanKesildi; EksikIlk += x.EksikIlk; Basarisiz += x.Basarisiz;
-            if (x.Son >= Son)
-            {
-                Son = x.Son;
-                if (x.SonSorun != null) SonSorun = x.SonSorun;
-            }
+            if (x.SonSorun != null && (SonSorun == null || x.Son >= Son)) SonSorun = x.SonSorun;
+            if (x.Son > Son) Son = x.Son;
             if (x.Tls != null && Tls?.Split(", ").Contains(x.Tls) != true) Tls = Tls == null ? x.Tls : $"{Tls}, {x.Tls}";
         }
     }

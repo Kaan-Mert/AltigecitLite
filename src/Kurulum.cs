@@ -48,7 +48,26 @@ static class Kurulum
 
     static string TekrarYolu => Dil.Sec("Altıgeçit Lite Ayarlar > Uygulamalar listesinde duruyor, oradan tekrar kaldırabilirsin.", "Altıgeçit Lite is still listed under Settings > Apps. You can retry uninstalling it there.");
 
-    // true: kurulum denendi (başarılı ya da değil), bu süreç kapanmalı.
+    public static (TaskDialogPage Sayfa, TaskDialogButton Kur, TaskDialogButton Gec) Soru(bool guncelleme, bool baslasin)
+    {
+        var kur = new TaskDialogButton(guncelleme ? Dil.Sec("Güncelle", "Update") : Dil.Sec("Kur", "Install"));
+        var gec = new TaskDialogButton(Dil.Sec("Kurmadan çalıştır", "Run without installing"));
+        var baslat = new TaskDialogVerificationCheckBox(Dil.Sec("Bilgisayar açılınca kendiliğinden başlasın", "Start automatically when I sign in"), baslasin);
+        var sayfa = new TaskDialogPage
+        {
+            Caption = "Altıgeçit Lite", Icon = TaskDialogIcon.Information,
+            Heading = guncelleme ? Dil.Sec("Altıgeçit Lite'ı bu sürümle güncelleyeyim mi?", "Update Altıgeçit Lite to this version?") : Dil.Sec("Altıgeçit Lite'ı bilgisayarına kurayım mı?", "Install Altıgeçit Lite on this PC?"),
+            Text = (KlasikKurulu ? Dil.Sec("Lite ayrı kurulur. Klasik Altıgeçit açıksa önce onu kapat. Windows ile başlatmayı tek sürümde etkinleştir.\n", "Lite installs separately. Close classic Altıgeçit from the system tray first. Enable Windows startup for only one version.\n")
+                       : guncelleme ? Dil.Sec("Site listen ve ayarların korunur.\n", "Your site list and settings are kept.\n")
+                       : Dil.Sec("Masaüstüne ve Başlat menüsüne kısayol eklenir.\n", "Shortcuts are added to the desktop and Start menu.\n")) +
+                   Dil.Sec("Yönetici izni gerekmez. Kaldırmak için: Ayarlar > Uygulamalar > Altıgeçit Lite.", "No administrator rights required. To uninstall, open Settings > Apps > Altıgeçit Lite."),
+            Buttons = { kur, gec }, DefaultButton = kur, Verification = baslat,
+            AllowCancel = true, // X ve Esc: hiçbir şey yapmadan çık
+        };
+        return (sayfa, kur, gec);
+    }
+
+    // true: kurulum denendi (başarılı ya da değil) ya da vazgeçildi, bu süreç kapanmalı.
     public static bool GerekirseKur()
     {
         if (Kurulu || Gelistirme) return false;
@@ -61,23 +80,14 @@ static class Kurulum
             return true;
         }
 
-        var kur = new TaskDialogButton(Dil.Sec("Kur", "Install"));
-        var gec = new TaskDialogButton(Dil.Sec("Kurmadan çalıştır", "Run without installing"));
         bool guncelleme = File.Exists(o.Exe);
         // Güncellemede şimdiki ayar korunsun: ilk kurulumda işareti kaldıran biri fark etmeden yeniden açmasın.
-        var baslat = new TaskDialogVerificationCheckBox(Dil.Sec("Bilgisayar açılınca kendiliğinden başlasın", "Start automatically when I sign in"), guncelleme ? BaslangicAcik(o.Exe) : !Baslangic.KlasikKaydiVar());
-        var sayfa = new TaskDialogPage
-        {
-            Caption = "Altıgeçit Lite", Icon = TaskDialogIcon.Information,
-            Heading = guncelleme ? Dil.Sec("Altıgeçit Lite'ı bu sürümle güncelleyeyim mi?", "Update Altıgeçit Lite to this version?") : Dil.Sec("Altıgeçit Lite'ı bilgisayarına kurayım mı?", "Install Altıgeçit Lite on this PC?"),
-            Text = (KlasikKurulu ? Dil.Sec("Lite ayrı kurulur. Klasik Altıgeçit açıksa önce onu kapat. Windows ile başlatmayı tek sürümde etkinleştir.\n", "Lite installs separately. Close classic Altıgeçit from the system tray first. Enable Windows startup for only one version.\n")
-                       : Dil.Sec("Masaüstüne ve Başlat menüsüne kısayol eklenir.\n", "Shortcuts are added to the desktop and Start menu.\n")) +
-                   Dil.Sec("Yönetici izni gerekmez. Kaldırmak için: Ayarlar > Uygulamalar > Altıgeçit Lite.", "No administrator rights required. To uninstall, open Settings > Apps > Altıgeçit Lite."),
-            Buttons = { kur, gec }, DefaultButton = kur, Verification = baslat,
-        };
-        if (TaskDialog.ShowDialog(sayfa) != kur) return false;
+        var (sayfa, kur, gec) = Soru(guncelleme, guncelleme ? BaslangicAcik(o.Exe) : !Baslangic.KlasikKaydiVar());
+        var secim = TaskDialog.ShowDialog(sayfa);
+        if (secim == gec) return false;
+        if (secim != kur) return true;
 
-        bool otomatik = baslat.Checked;
+        bool otomatik = sayfa.Verification!.Checked;
         if (otomatik && Baslangic.KlasikKaydiVar() && !BaslangicAcik(o.Exe))
         {
             Mesaj(Dil.Sec("Klasik Altıgeçit için bir Windows başlangıç kaydı var. Lite otomatik başlatılmadan kurulacak. Daha sonra klasik sürümde otomatik başlatmayı kapatıp Lite penceresinden açabilirsin.", "Classic Altıgeçit already starts with Windows. Lite will be installed with automatic startup off. To switch, disable startup in the classic version first, then enable it in Lite."));
@@ -131,7 +141,7 @@ static class Kurulum
             case KurulumIslemi.AcilisDurumu.Baslatilamadi: // nedenini yeni sürüm kendisi söyledi (ör. port kullanımda)
                 break;
             case KurulumIslemi.AcilisDurumu.ZatenAcik:
-                Mesaj(Dil.Sec("Altıgeçit Lite kuruldu ama başka bir Altıgeçit Lite açık olduğu için yenisi açılmadı. Açık olanı kapatıp yenisini kısayolundan aç.", "Lite was installed but another instance is running. Close it and start the new version from the shortcut."));
+                Mesaj(Dil.Sec("Altıgeçit Lite kuruldu ama başka bir Altıgeçit ya da Lite açık olduğu için yenisi açılmadı. Açık olanı kapatıp yenisini kısayolundan aç.", "Lite was installed but another Altıgeçit or Lite is running. Close it and start the new version from the shortcut."));
                 break;
             case KurulumIslemi.AcilisDurumu.OnayBekliyor:
                 // Kullanıcının önünde soru var. İkinci bir pencere açma.
@@ -161,8 +171,8 @@ static class Kurulum
 
     public static int Kaldir()
     {
-        if (MessageBox.Show(Dil.Sec("Altıgeçit Lite kaldırılsın mı?\n\nKişisel site listen varsa silinir. Önce yedekle.\n", "Uninstall Altıgeçit Lite?\n\nYour custom site list will be deleted. Back it up first.\n") + Path.Combine(Klasor, "siteler-lite.txt") + "\n\n" +
-            Dil.Sec("Kurtarma için saklanan proxy yedekleri varsa bunlar korunur ve konumları gösterilir.", "Proxy recovery backups will be kept and their locations shown."),
+        if (MessageBox.Show(Dil.Sec("Altıgeçit Lite kaldırılsın mı?\n\nKişisel site listen varsa silinir. Önce yedekle.\n", "Uninstall Altıgeçit Lite?\n\nAny custom site list will be deleted. Back it up first.\n") + Path.Combine(Klasor, "siteler-lite.txt") + "\n\n" +
+            Dil.Sec("Kurtarma için saklanan proxy yedekleri varsa bunlar korunur ve konumları gösterilir.", "Any proxy recovery backups will be kept and their locations shown."),
             "Altıgeçit Lite", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
             return 1;
         KurulumIslemi.KaldirmaSonucu s;
@@ -258,7 +268,7 @@ static class Kurulum
                     Caption = "Altıgeçit Lite", Icon = TaskDialogIcon.Warning, Heading = Dil.Sec("Altıgeçit Lite'ın bazı dosyaları silinemedi", "Some Altıgeçit Lite files could not be removed"),
                     Text = string.Join("\n", s.Dosyalar!.Silinemeyen.Select(Path.GetFileName)) + string.Format(Dil.Sec("\n\nKlasör: {0}\n", "\n\nFolder: {0}\n"), o.Klasor) +
                            Dil.Sec("Kullanan bir program varsa kapatıp tekrar dene. Vazgeçersen ", "Close any app using these files and try again. If you cancel, ") + TekrarYolu + ek,
-                    Buttons = { tekrar, TaskDialogButton.Close }, DefaultButton = tekrar,
+                    Buttons = { tekrar, TaskDialogButton.Close }, DefaultButton = tekrar, AllowCancel = true,
                 };
                 if (TaskDialog.ShowDialog(sayfa) != tekrar) return 1;
             }

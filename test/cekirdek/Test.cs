@@ -227,7 +227,7 @@ static class Test
         // Güncelleyici kaydı: zaman, yapı, sonuç, hata türü; kurulum kimliği ve adres tutulmaz.
         string Satir(string zaman, string seviye, string modul, string mesaj) => $"[2026-12-14 {zaman} +03:00] {seviye} [{modul}]: {mesaj}";
         string IstekSatiri(string z, string ad) => Satir(z, "INFO", "updater_client::api", $"Requesting manifest for HostIdentifier {{ name: {ad}, release_channel: STABLE, platform: WIN, arch: X64 }}, from Url {{ host: Some(Domain(\"updates.discord.com\")) }}");
-        string HataSatiri(string z, int n) => Satir(z, "ERROR", "updater_client", $"Failed {n}: Other(Reqwest(reqwest::Error {{ kind: Request, url: \"https://updates.discord.com/distributions/app/manifests/latest?install_id=21bb6cfd-gizli&channel=stable&client_version=101316\", source: hyper_util::client::legacy::Error(Connect, Os {{ code: 10054, kind: ConnectionReset, message: \"Varolan bir bağlantı\" }}) }}))");
+        string HataSatiri(string z, int n) => Satir(z, "ERROR", "updater_client", $"Failed {n}: Other(Reqwest(reqwest::Error {{ kind: Request, url: \"https://updates.discord.com/distributions/app/manifests/latest?install_id=00000000-ornek&channel=stable&client_version=101316\", source: hyper_util::client::legacy::Error(Connect, Os {{ code: 10054, kind: ConnectionReset, message: \"Varolan bir bağlantı\" }}) }}))");
         var kayit = new[]
         {
             Satir("22:40:00.100000", "INFO", "updater", "Logging initialized"),
@@ -246,7 +246,7 @@ static class Test
         var durum = bu == null ? null : DiscordKaydi.Durum(bu, "APP");
         Kontrol("kayıt: Discord'un açılışından sonra başlayan oturum seçiliyor (aynı saniyedeki önceki oturum değil)", bu?.Baslangic == Zaman("22:44:00.900"));
         Kontrol("kayıt: arkadaştaki hata satırı: başarısız, ConnectionReset, 26. deneme", durum is { Basarili: false, Deneme: 26 } && durum.Ozet.Contains("ConnectionReset"), durum?.ToString() ?? "");
-        Kontrol("kayıt: kurulum kimliği ve adres tutulmuyor", !oturumlar.SelectMany(o => o.Olaylar).Any(e => e.Ayrinti.Contains("21bb6cfd") || e.Ayrinti.Contains("http")));
+        Kontrol("kayıt: kurulum kimliği ve adres tutulmuyor", !oturumlar.SelectMany(o => o.Olaylar).Any(e => e.Ayrinti.Contains("00000000") || e.Ayrinti.Contains("http")));
         Kontrol("kayıt: APP ve PHOENIX ayrı", bu != null && DiscordKaydi.Durum(bu, "PHOENIX") is { Basarili: true, Ozet: "güncel" });
         Kontrol("kayıt: eski başarıdan sonra yeni başarısızlık: son oturumun sonucu", DiscordKaydi.EnSon(oturumlar, "APP") is { Basarili: false });
         Kontrol("kayıt: açılıştan sonra oturum yoksa eşleşme yok (bilinmiyor)", DiscordKaydi.Eslestir(oturumlar, Zaman("23:00:00"), []) is (null, false));
@@ -298,6 +298,7 @@ static class Test
 
         Yeni152();
         Yeni153();
+        Yeni175();
         int bildirim = 0;
         void Say(string _, bool hata) => bildirim++;
         Proxy.Loglandi += Say;
@@ -320,6 +321,32 @@ static class Test
     }
 
     // 1.5.3: kurulum koruması. Gerçek kayıttaki dizi (21.12.2026, yalnızca zaman, yapı ve satır türü alındı) ve ondan türetilen durumlar.
+    static void Yeni175()
+    {
+        Kontrol("alan adı (1.7.5): IP, bozuk ve çok uzun ad DNS'e geçmeden reddediliyor, gerçek adlar geçiyor",
+            new[] { "discord.com", "a_b.discord.gg", "xn--rhqv96g.com", "tek" }.All(Proxy.AdGecerli)
+            && !new[] { "1.1.1.1", "[::1]", "::1", "a\nb.discord.com", "a b.discord.com", "", string.Concat(Enumerable.Repeat("a.", 130)) + "com" }.Any(Proxy.AdGecerli));
+
+        var n = DateTime.Now;
+        var toplam = new Istatistik.Sayac { Son = n };
+        toplam.Ekle(new() { Son = n.AddMinutes(-1), SonSorun = new("eski neden", "old reason") });
+        bool ilk = toplam.SonSorun?.ToString() is not null && toplam.Son == n;
+        toplam.Ekle(new() { Son = n.AddMinutes(1), SonSorun = new("yeni neden", "new reason") });
+        Kontrol("istatistik (1.7.5): birleştirirken son sorunun nedeni sıraya bağlı kaybolmuyor", ilk && $"{toplam.SonSorun}" == "yeni neden");
+
+        string k = Path.Combine(Path.GetTempPath(), "altigecit-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(k);
+        try
+        {
+            string exe = Path.Combine(k, "ALTIGECITLITE.EXE");
+            File.WriteAllText(exe, "x");
+            GuvenliDosya.SilmeSonucu sil;
+            using (File.Open(exe, FileMode.Open, FileAccess.Read, FileShare.None)) sil = GuvenliDosya.UygulamaDosyalariniSil(k, TimeSpan.Zero);
+            Kontrol("silme (1.7.5): adı farklı harflerle yazılmış EXE tanınmayan dosya sayılmıyor", sil is { Silinemeyen.Count: 1, Korunan.Count: 0, ExeYok: false });
+        }
+        finally { Directory.Delete(k, true); }
+    }
+
     static void Yeni153()
     {
         var gun = new DateTime(2026, 12, 21, 2, 51, 0);

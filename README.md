@@ -18,14 +18,18 @@ HTTPS bağlantısının ilk mesajında gidilen sitenin adı açık yazar. Bazı 
 
 ## İndir ve kur
 
-1. Yukarıdaki **İndir** düğmesine bas. Açılan sayfada adı `win-x64.zip` ile biten dosyaya tıkla.
+Windows 11 (64 bit) için hazırlandı ve orada denendi.
+
+1. Yukarıdaki **İndir** düğmesine bas. Açılan sayfanın altındaki **Assets** listesinde adı `win-x64.zip` ile biten dosyaya tıkla.
 2. ZIP’e sağ tıkla, **Tümünü ayıkla**’yı seç. Çıkan klasörde `AltigecitLite.exe` dosyasını aç ve **Kur**’a bas.
-3. Tarayıcını ya da Discord’u her zamanki gibi aç.
+3. Discord’u ya da tarayıcını her zamanki gibi aç.
+
+**Hazır listede yalnızca Discord adresleri var.** Başka bir site için **Site listesini düzenle**’ye bas, sitenin adını ekle ve Lite’ı kapatıp aç.
 
 | Bununla karşılaşırsan | Ne yapmalısın? |
 | --- | --- |
 | Windows “.NET” kurmanı istiyor | [.NET 10 Desktop Runtime x64](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) dosyasını Microsoft’tan indirip kur, sonra Lite’ı yeniden aç. |
-| “Windows bilgisayarınızı korudu” uyarısı | Program dijital olarak imzalı değil. Yalnızca bu sayfadan indirdiysen devam et, emin değilsen açma. [Dosyayı doğrulama](SECURITY.md#paket-doğrulama) |
+| “Windows bilgisayarınızı korudu” uyarısı | Program dijital olarak imzalı değil. Yalnızca bu sayfadan indirdiysen **Ek bilgi → Yine de çalıştır**’a bas, emin değilsen açma. [Dosyayı doğrulama](SECURITY.md#paket-doğrulama) |
 | Discord güncelleme ekranında kalıyor | Lite penceresindeki **Discord’u aç** düğmesine bas. |
 
 Yeşil **Code** düğmesindeki “Download ZIP” programı değil, kaynak kodunu indirir. Bütün sürümler [Releases](https://github.com/Kaan-Mert/AltigecitLite/releases) sayfasında.
@@ -33,7 +37,7 @@ Yeşil **Code** düğmesindeki “Download ZIP” programı değil, kaynak kodun
 ## Kullanım
 
 - **Küçült:** Lite saatin yanında çalışmaya devam eder. **Çarpı:** Lite kapanır ve Windows’un önceki proxy ayarı geri gelir.
-- **Site listesini düzenle:** Her satıra bir alan adı yaz, kaydet, Lite’ı kapatıp aç. Alt alan adları dahildir. Tek başına `*` bütün siteleri kapsar.
+- **Site listesini düzenle:** Her satıra bir alan adı yaz (`ornek.com`), kaydet, Lite’ı kapatıp aç. Alt alan adları dahildir. Tek başına `*` bütün siteleri kapsar.
 - **Discord’u otomatik yakala:** Yeni açılan Discord’u bir kez yeniden başlatır. Yalnızca tarayıcı kullanıyorsan kapatabilirsin.
 - **Güneş ve hilal:** Gündüz ve gece görünümü arasında geçer. **English / Türkçe** düğmesi dili değiştirir.
 - **Bir şey açılmazsa:** **Ayrıntılar → Hatalar** nedeni yazar. **Bağlantı yardımı** adım adım yol gösterir.
@@ -41,9 +45,9 @@ Yeşil **Code** düğmesindeki “Download ZIP” programı değil, kaynak kodun
 <details>
 <summary>Güncelleme ve kaldırma</summary>
 
-**Güncelleme:** Açık Lite’ı kapat, yeni ZIP’i indir ve **Kur**’a bas. Eskisinin üzerine kurulur; site listen ve ayarların korunur.
+**Güncelleme:** Açık Lite’ı kapat. Yeni ZIP’i indirip ayıkla, `AltigecitLite.exe` dosyasını aç ve **Güncelle**’ye bas. Eskisinin üzerine kurulur; site listen ve ayarların korunur.
 
-**Kaldırma:** Ayarlar → Uygulamalar → Altıgeçit Lite → Kaldır. Kendi site listen varsa önce `%LOCALAPPDATA%\Programs\AltigecitLite\siteler-lite.txt` dosyasını yedekle.
+**Kaldırma:** Ayarlar → Uygulamalar → Yüklü uygulamalar → Altıgeçit Lite → Kaldır. Site listeni değiştirdiysen önce `siteler-lite.txt` dosyasını yedekle. Klasörü açmak için Dosya Gezgini’nin adres çubuğuna `%LOCALAPPDATA%\Programs\AltigecitLite` yaz.
 
 </details>
 

@@ -28,7 +28,7 @@ Hedef sunucu ── parçaları birleştirir, bağlantı normal sürer
 
 ## Hangi trafik Lite’tan geçer?
 
-Lite açıkken Windows’un otomatik proxy betiği (PAC) listedeki siteleri yerel proxy’ye, diğerlerini doğrudan bağlantıya yönlendirir. Önceden etkin başka bir betik varsa değiştirmeden önce izin istenir. Lite kapanınca bütün siteler doğrudan bağlanır.
+Lite açıkken Windows’un otomatik proxy betiği (PAC) listedeki siteleri yerel proxy’ye, diğerlerini doğrudan bağlantıya yönlendirir. Önceden etkin başka bir betik varsa değiştirmeden önce izin istenir. Lite kapanınca önceki Windows proxy ayarı geri yüklenir. Önceden bir ayar yoksa bütün siteler doğrudan bağlanır.
 
 Lite’a doğrudan bağlanan programlar da aynı kurallara uyar:
 
@@ -38,6 +38,8 @@ Lite’a doğrudan bağlanan programlar da aynı kurallara uyar:
 - Bağlantı isteği ve ilk TLS mesajı için onar saniye süre vardır. Aynı anda en fazla 512 bağlantı açılır.
 
 Site listesinde `site.com`, `https://www.site.com/sayfa` ve `*.site.com` aynı kapsamdadır. Uluslararası adlar Punycode ile yazılır.
+
+**DNS:** Lite’tan geçen sitelerin adresi HTTPS üzerinden Cloudflare’e (`1.1.1.1`), oradan cevap gelmezse Google’a (`8.8.8.8`) sorulur. Diğer siteler Windows’un kendi DNS ayarıyla çözülür.
 
 ## Hatalar sekmesi ne diyor?
 

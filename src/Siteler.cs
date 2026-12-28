@@ -86,7 +86,11 @@ static class Siteler
                 File.Move(gecici, yol, overwrite: ilk != null);
                 olustu = false;
             }
-            finally { if (olustu) File.Delete(gecici); }
+            finally
+            {
+                // Silinemeyen geçici dosya asıl hatanın yerine geçmesin.
+                if (olustu) try { File.Delete(gecici); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            }
         }
     }
 }

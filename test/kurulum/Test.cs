@@ -366,6 +366,17 @@ static class Test
             var d = KurulumIslemi.GeriAl(k.O, s.Onceki!);
             Kontrol("geri dönüş (1.5.4): EXE 0,7 sn kilitliyken de tamamlanıyor", d.Count == 0 && k.Dok() == once, string.Join(";", d));
         }
+        // 1.7.5: aynı durum kısayollarda ve site listesinde kurulumu durduruyordu.
+        using (var k = new Kok().Guncellemeye())
+        {
+            k.Adim = a =>
+            {
+                if (a == "liste") Tut(k.O.Liste, 500, FileShare.Read);
+                if (a == "kisayol1") Tut(k.O.Kisayollar[0], 500, FileShare.Read);
+            };
+            var s = k.Kur();
+            Kontrol("kurulum (1.7.5): site listesi ve kısayol 0,5 sn kilitliyken de tamamlanıyor", s.Durum == KurulumIslemi.KurulumDurumu.Kuruldu, s.Hata ?? "");
+        }
         using (var k = new Kok().Guncellemeye())
         {
             string ozet = KurulumIslemi.KurulumOzeti(k.O);
@@ -718,7 +729,8 @@ static class Test
                 p.WaitForExit(30_000);
                 return d;
             }
-            string temiz = Klasor("altigecitlite-kaldir-temiz", false), fazlali = Klasor("altigecitlite-kaldir-fazla", true);
+            // PowerShell ’ gibi tırnakları da metin sonu sayar: kullanıcı adında geçebilir (1.7.5).
+            string temiz = Klasor("altigecitlite-kaldir-te’mi'z", false), fazlali = Klasor("altigecitlite-kaldir-fazla", true);
             Kontrol("yardımcının temizliği: yalnızca kendi dosyaları varsa klasör siliniyor", !Directory.Exists(temiz));
             Kontrol("yardımcının temizliği: tanınmayan dosya ve alt klasör kalıyor, klasör silinmiyor",
                 Directory.Exists(fazlali) && File.Exists(Path.Combine(fazlali, "baska-dosya.txt")) && Directory.Exists(Path.Combine(fazlali, "alt"))
@@ -729,6 +741,23 @@ static class Test
     // Kilitler iki süreçle: başka bir süreç uygulama ya da kurulum kilidini tutarken kurulum ve kaldırma hiçbir şeye dokunmuyor.
     static void Kilitler()
     {
+        // 1.7.5: kilidi yönetici olarak açılmış bir kopya tutuyorsa Windows erişimi reddeder. Çökmek yerine "tutuluyor" sayılmalı.
+        string kapali = @"Local\AltigecitLite-deneme-" + Guid.NewGuid().ToString("N");
+        var izin = new System.Security.AccessControl.MutexSecurity();
+        izin.AddAccessRule(new(System.Security.Principal.WindowsIdentity.GetCurrent().User!, System.Security.AccessControl.MutexRights.FullControl,
+            System.Security.AccessControl.AccessControlType.Deny));
+        using (MutexAcl.Create(false, kapali, out _, izin))
+        {
+            bool tutuluyor;
+            try { tutuluyor = GuvenliDosya.Kilit.Al(kapali) == null; } catch (UnauthorizedAccessException) { tutuluyor = false; }
+            Kontrol("kilit: erişimi reddedilen kilit çökertmiyor, tutuluyor sayılıyor", tutuluyor && GuvenliDosya.Kilit.Var(kapali)
+                && !GuvenliDosya.Kilit.Var(kapali + "-yok"));
+        }
+        var defter = new SahteDefter();
+        Baslangic.Ayarla(@"C:\Deneme\AltigecitLite.exe", true, defter);
+        bool acik = Baslangic.AcikMi(@"c:\deneme\altigecitlite.exe", defter), baska = Baslangic.AcikMi(@"C:\Baska\AltigecitLite.exe", defter);
+        Baslangic.Ayarla(@"c:\deneme\altigecitlite.exe", false, defter);
+        Kontrol("başlangıç: kayıttaki yol harf büyüklüğü farklı olsa da tanınıyor ve siliniyor", acik && !baska && defter.Oku(Baslangic.Liste, Baslangic.Ad) == null);
         using (var k = new Kok().Guncellemeye())
         {
             string once = k.Dok();

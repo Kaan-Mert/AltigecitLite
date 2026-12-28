@@ -6,14 +6,18 @@ KURULUM
 1) ZIP'e sağ tıkla, "Tümünü ayıkla"yı seç.
 2) AltigecitLite.exe'yi aç ve "Kur"a bas. Masaüstüne kısayol eklenir.
    Kurmak istemezsen "Kurmadan çalıştır"ı seç.
-3) Tarayıcını ya da Discord'u her zamanki gibi aç.
+3) Discord'u ya da tarayıcını her zamanki gibi aç.
 
-Windows 11 (64 bit) gerekir. Windows ".NET" isterse Microsoft'un sayfasından
-.NET 10 Desktop Runtime x64 sürümünü kur, sonra Lite'ı yeniden aç:
-https://dotnet.microsoft.com/download/dotnet/10.0
+Hazır listede yalnızca Discord adresleri var. Başka bir site için "Site listesini
+düzenle"ye bas, sitenin adını ekle ve Lite'ı kapatıp aç.
+
+Windows 11 (64 bit) için hazırlandı. Windows ".NET" isterse Microsoft'un .NET 10
+Desktop Runtime x64 dosyasını indirip kur, sonra Lite'ı yeniden aç:
+https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe
 
 Program dijital olarak imzalı değildir, Windows uyarı gösterebilir. Yalnızca
-github.com/Kaan-Mert/AltigecitLite adresinden indirdiysen devam et.
+github.com/Kaan-Mert/AltigecitLite adresinden indirdiysen "Ek bilgi > Yine de
+çalıştır"a bas. Emin değilsen açma.
 
 KULLANIM
 
@@ -22,7 +26,9 @@ KULLANIM
 - "Site listesini düzenle": her satıra bir alan adı yaz, kaydet, Lite'ı kapatıp
   yeniden aç.
 - "Discord'u otomatik yakala": yeni açılan Discord'u bir kez yeniden başlatır.
-- Güncellemek için Lite'ı kapat, yeni sürümü aynı yolla kur. Ayarların korunur.
+- Alttaki "English / Türkçe" düğmesi dili değiştirir.
+- Güncellemek için Lite'ı kapat, yeni ZIP'i ayıklayıp aynı yolla kur. Ayarların
+  korunur.
 
 SORUN OLURSA
 
@@ -34,8 +40,9 @@ SORUN OLURSA
 
 KALDIRMAK
 
-Ayarlar > Uygulamalar > Altıgeçit Lite > Kaldır. Kendi site listen varsa önce
-%LOCALAPPDATA%\Programs\AltigecitLite\siteler-lite.txt dosyasını yedekle.
+Ayarlar > Uygulamalar > Yüklü uygulamalar > Altıgeçit Lite > Kaldır. Site listeni
+değiştirdiysen önce %LOCALAPPDATA%\Programs\AltigecitLite klasöründeki
+siteler-lite.txt dosyasını yedekle.
 
 Altıgeçit Lite bağımsız bir projedir. Discord Inc. ile bağlantısı yoktur.
 
@@ -44,16 +51,22 @@ QUICK START IN ENGLISH
 
 1) Right-click the ZIP and choose "Extract All".
 2) Open AltigecitLite.exe and press "Install", or "Run without installing".
-3) Open your browser or Discord as usual.
+3) Open Discord or your browser as usual.
 
-Windows 11 (64-bit) is required. If Windows asks for .NET, install the .NET 10
-Desktop Runtime x64: https://dotnet.microsoft.com/download/dotnet/10.0
-The app is not digitally signed. Continue only if you downloaded it from
-github.com/Kaan-Mert/AltigecitLite.
+The built-in list only contains Discord addresses. For another site, press "Edit
+site list", add its domain, then restart Lite.
+
+Built for Windows 11 (64-bit). If Windows asks for .NET, install the .NET 10 Desktop
+Runtime x64: https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe
+The app is not digitally signed. If you downloaded it from
+github.com/Kaan-Mert/AltigecitLite, choose "More info > Run anyway". If unsure, do
+not open it.
 
 Minimize to keep Lite running. Closing it restores your previous Windows proxy
 setting. If Discord is stuck on its update screen, press "Open Discord".
-"Details > Errors" shows why something did not open. The globe button switches
-the language. To uninstall, use Settings > Apps > Altıgeçit Lite.
+"Details > Errors" shows why something did not open. The "English / Türkçe"
+button switches the language. To uninstall, use Settings > Apps > Installed apps.
+If you edited the list, back up siteler-lite.txt from
+%LOCALAPPDATA%\Programs\AltigecitLite first.
 
 Altıgeçit Lite is an independent project, not affiliated with Discord Inc.

@@ -18,14 +18,18 @@ The first message of an HTTPS connection carries the site name in plain text. So
 
 ## Download and install
 
-1. Press **Download** above. On the page that opens, click the file whose name ends with `win-x64.zip`.
+Built for and tested on Windows 11 (64-bit).
+
+1. Press **Download** above. On the page that opens, scroll to **Assets** and click the file whose name ends with `win-x64.zip`.
 2. Right-click the ZIP and choose **Extract All**. Open `AltigecitLite.exe` in the extracted folder and press **Install**.
-3. Open your browser or Discord as usual.
+3. Open Discord or your browser as usual.
+
+**The built-in list only contains Discord addresses.** For another site, press **Edit site list**, add its domain, then restart Lite.
 
 | If you see this | Do this |
 | --- | --- |
 | Windows asks for “.NET” | Download and install [.NET 10 Desktop Runtime x64](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) from Microsoft, then open Lite again. |
-| “Windows protected your PC” | The app is not digitally signed. Continue only if you downloaded it from this page. If unsure, do not open it. |
+| “Windows protected your PC” | The app is not digitally signed. If you downloaded it from this page, choose **More info → Run anyway**. If unsure, do not open it. [Verify the download](SECURITY.md#paket-doğrulama) |
 | Discord is stuck on its update screen | Press **Open Discord** in the Lite window. |
 
 “Download ZIP” under the green **Code** button downloads the source code, not the app. All versions are on the [Releases](https://github.com/Kaan-Mert/AltigecitLite/releases) page.
@@ -38,7 +42,7 @@ The first message of an HTTPS connection carries the site name in plain text. So
 - **Sun and moon:** Switch between day and night. The **English / Türkçe** button changes the language.
 - **If something does not open:** **Details → Errors** shows the reason. **Connection help** guides you through the checks.
 
-**Update:** Close Lite, download the new ZIP and press **Install**. It installs over the old version and keeps your settings. **Uninstall:** Settings → Apps → Altıgeçit Lite. Back up `%LOCALAPPDATA%\Programs\AltigecitLite\siteler-lite.txt` first if you edited the list.
+**Update:** Close Lite, extract the new ZIP, open `AltigecitLite.exe` and press **Update**. It installs over the old version and keeps your settings. **Uninstall:** Settings → Apps → Installed apps → Altıgeçit Lite. If you edited the list, back up `%LOCALAPPDATA%\Programs\AltigecitLite\siteler-lite.txt` first.
 
 ## How it works
 

@@ -104,6 +104,7 @@ static class GuvenliDosya
 
     // --- Kilitler: kurulum, kaldırma ve uygulama aynı anda birbirinin dosyasına ve kaydına dokunmasın.
     // Adlı kilidi beklemeden almayı dener; başkası tutuyorsa null. Tutan süreç bırakmadan kapandıysa (terk edilmiş) alınmış sayılır.
+    // Yönetici olarak açılmış bir kopyanın kilidine erişim reddedilir: o da tutuluyor demektir.
     public sealed class Kilit : IDisposable
     {
         readonly Mutex m;
@@ -111,7 +112,8 @@ static class GuvenliDosya
 
         public static Kilit? Al(string ad)
         {
-            var m = new Mutex(false, ad);
+            Mutex m;
+            try { m = new Mutex(false, ad); } catch (UnauthorizedAccessException) { return null; }
             try
             {
                 if (m.WaitOne(0)) return new(m);
@@ -119,6 +121,12 @@ static class GuvenliDosya
             catch (AbandonedMutexException) { return new(m); }
             m.Dispose();
             return null;
+        }
+
+        public static bool Var(string ad)
+        {
+            try { if (!Mutex.TryOpenExisting(ad, out var m)) return false; m.Dispose(); return true; }
+            catch (UnauthorizedAccessException) { return true; }
         }
 
         public void Dispose()
@@ -162,8 +170,13 @@ static class GuvenliDosya
             if (kalan.Count == 0 || DateTime.UtcNow >= bitis) break;
             Thread.Sleep(250);
         }
-        var korunan = Directory.GetFileSystemEntries(klasor).Where(y => !kalan.Contains(y)
-            && !(Path.GetFileName(y) == ExeAdi && File.Exists(exe))).ToList(); // yan dosya silinemediği için bekletilen EXE korunan değil
+        List<string> korunan;
+        try
+        {
+            korunan = Directory.GetFileSystemEntries(klasor).Where(y => !kalan.Contains(y, StringComparer.OrdinalIgnoreCase)
+                && !(ExeAdi.Equals(Path.GetFileName(y), StringComparison.OrdinalIgnoreCase) && File.Exists(exe))).ToList(); // yan dosya silinemediği için bekletilen EXE korunan değil
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { korunan = []; } // klasör bu arada silinmiş ya da okunamıyor
         if (kalan.Count == 0 && korunan.Count == 0)
             try { Directory.Delete(klasor); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         return new(kalan, korunan, !File.Exists(exe));
@@ -174,7 +187,8 @@ static class GuvenliDosya
     // klasörde kalır (Windows zamanla temizler).
     public static ProcessStartInfo KendiniSilme(int pid, string geciciKlasor, IEnumerable<string> dosyalar)
     {
-        static string T(string s) => "'" + s.Replace("'", "''") + "'";
+        // PowerShell ‘ ’ ‚ ‛ karakterlerini de tek tırnak sayar: kullanıcı adında (dolayısıyla geçici klasörde) geçebilirler.
+        static string T(string s) => "'" + System.Text.RegularExpressions.Regex.Replace(s, "['\u2018-\u201B]", "$0$0") + "'";
         string klasor = T(geciciKlasor);
         string liste = string.Join(",", dosyalar.Select(d => T(Path.GetFileName(d))));
         return new(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),

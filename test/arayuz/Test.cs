@@ -46,10 +46,13 @@ static class ArayuzTesti
         // STA başlangıcında COM gizli bir pencere oluşturabilir. Masaüstü seçilene kadar
         // OLE başlatma. Bu testin veri nesnesi Windows panosunu kullanmaz.
         ui.Start();
-        if (!ui.Join(30000)) { Console.Error.WriteLine("Arayüz testi zaman aşımı."); return 1; }
+        if (!ui.Join(60000)) { Console.Error.WriteLine("Arayüz testi zaman aşımı."); return 1; }
         // Masaüstü bu tek kullanımlık test süreciyle kapanır.
         return sonuc;
     }
+
+    [DllImport("user32.dll", EntryPoint = "PostMessageW")]
+    static extern bool PostMessage(nint pencere, int mesaj, nint w, nint l);
 
     static IEnumerable<T> Bul<T>(Control kok) where T : Control =>
         kok.Controls.Cast<Control>().SelectMany(c => Bul<T>(c).Prepend(c as T).OfType<T>());
@@ -131,6 +134,10 @@ static class ArayuzTesti
     {
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         ApplicationConfiguration.Initialize();
+        // Uygulamada mesaj döngüsü sürekli çalışır. Burada her DoEvents'ten sonra bağlam kaldırılırdı ve animasyonun
+        // kalan kareleri başka bir iş parçacığında çalışırdı (1.7.5).
+        WindowsFormsSynchronizationContext.AutoInstall = false;
+        SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
         var kok = Directory.CreateTempSubdirectory("lite-arayuz-");
         try
         {
@@ -183,11 +190,15 @@ static class ArayuzTesti
             var acKapat = Bul<LiteDugme>(ana).Single(x => x.Name == "ayrac");
             var kapaliBoy = ana.ClientSize;
             int ilkY = acKapat.PointToScreen(Point.Empty).Y;
+            int arayuz = Environment.CurrentManagedThreadId, cizilen = 0, disarida = 0;
+            var boyDegistir = panel.BoyDegistir!;
+            panel.BoyDegistir = boy => { cizilen++; if (Environment.CurrentManagedThreadId != arayuz) disarida++; boyDegistir(boy); };
             acKapat.PerformClick();
             Kontrol("açılışta boşluk panelle birlikte gelir", Bekle(() => acKapat.Aciklik == 1) &&
                 panel.Visible && panel.Margin == Padding.Empty && panel.Height > 0 &&
                 ana.ClientSize.Height == kapaliBoy.Height + panel.Height &&
                 acKapat.PointToScreen(Point.Empty).Y == ilkY + panel.Height);
+            Kontrol("animasyon kareleri arayüz iş parçacığında çizilir", disarida == 0 && (cizilen > 0 || !Manzara.HareketAcik()));
             int acikBoy = panel.Height;
             acKapat.PerformClick();
             acKapat.PerformClick();
@@ -273,6 +284,33 @@ static class ArayuzTesti
             Kontrol("kopyalandı etiketi yerleşimi ve dil gizliliğini korur",
                 dugme.Size == dugmeBoyu && Clipboard.GetText().Contains("no response within 4 s") &&
                 !Clipboard.GetText().Contains("ornek-tur") && !Clipboard.GetText().Contains("örnek neden"));
+            // 1.7.5: odak çerçevesi pencerenin renginde çiziliyordu, dolu düğmelerde klavye odağı görünmüyordu.
+            foreach (var (ad, zemin, dugmeRengi) in new[] { ("gündüz", Color.FromArgb(253, 253, 251), Color.FromArgb(7, 104, 83)), ("gece", Color.FromArgb(21, 35, 44), Color.FromArgb(139, 220, 194)) })
+            {
+                using var tutan = new Panel { BackColor = zemin, Size = new Size(200, 60) };
+                var dolu = new LiteDugme { Size = new Size(160, 40), BackColor = dugmeRengi, ForeColor = zemin, Simge = Isaret.Ac };
+                tutan.Controls.Add(dolu);
+                var boya = new Tepki(dolu);
+                using Bitmap odaksiz = new(160, 40), odakli = new(160, 40);
+                foreach (var (kare, odak) in new[] { (odaksiz, false), (odakli, true) })
+                    using (var g = Graphics.FromImage(kare)) boya.Ciz(g, Isaret.Ac, true, false, 0, odak);
+                int gorunen = Enumerable.Range(20, 120).Count(x => Enumerable.Range(2, 6).Any(y =>
+                    Math.Abs(odaksiz.GetPixel(x, y).GetBrightness() - odakli.GetPixel(x, y).GetBrightness()) > .3f));
+                Kontrol($"dolu düğmede klavye odağı görünür ({ad})", gorunen > 100);
+            }
+            // 1.7.5: kurulum penceresi X ve Esc ile kapanmıyordu, kullanıcı kurmaya ya da çalıştırmaya zorlanıyordu.
+            foreach (bool yenileme in new[] { false, true })
+            {
+                var (soru, kurDugmesi, gecDugmesi) = Kurulum.Soru(yenileme, true);
+                int vurus = 0;
+                using var kapatan = new System.Windows.Forms.Timer { Interval = 150 };
+                kapatan.Tick += (_, _) => { if (++vurus < 8) PostMessage(soru.BoundDialog!.Handle, 0x10, 0, 0); else gecDugmesi.PerformClick(); };
+                soru.Created += (_, _) => kapatan.Start();
+                var yanit = TaskDialog.ShowDialog(soru);
+                kapatan.Stop();
+                Kontrol(yenileme ? "güncelleme penceresi X ile kapanır, düğmesi Update yazar" : "kurulum penceresi X ile kapanır",
+                    yanit == TaskDialogButton.Cancel && yanit != kurDugmesi && yanit != gecDugmesi && kurDugmesi.Text == (yenileme ? "Update" : "Install"));
+            }
             var alanSiniri = Manzara.TemaAlani(new Size(510, 139), true);
             using (var font = Manzara.AciklamaFontu())
                 Kontrol("yüksek karşıtlıkta tüm tema metinleri tıklama alanına sığar",
@@ -323,6 +361,12 @@ static class ArayuzTesti
             ana.Ekle("İkinci hata", true);
             Kontrol("hata süzgeci seçimle birlikte korunur", ekran.SelectedText == "Kalıcı" &&
                 ekran.Lines is ["Kalıcı hata", "İkinci hata"]);
+            Bul<RadioButton>(ana).Single(x => x.Name == "tumu").PerformClick();
+            for (int i = 0; i < 300; i++) ana.Ekle($"Hata {i:D3}", true);
+            ana.Ekle("Sıradan 1", false);
+            ana.Ekle("Sıradan 2", false);
+            Kontrol("günlük son satırı atarken boş satır bırakmaz", ekran.Lines.Length == 300 && ekran.Lines.All(x => x.Length > 0) &&
+                ekran.Lines is [.., "Sıradan 2"]);
             string yol = Path.Combine(kok.FullName, "liste.txt");
             using (var liste = new ListePenceresi(ana, false, new Siteler.Taslak(yol)))
             {
@@ -409,6 +453,9 @@ static class ArayuzTesti
                 ingilizce.Close();
             }
             Dil.Ingilizce = false;
+            // Kapanan pencerenin yarıda kalan karesi bu iş parçacığına döner: bitmeden çıkma.
+            var kalan = Stopwatch.StartNew();
+            Bekle(() => kalan.ElapsedMilliseconds > 200);
         }
         finally { kok.Delete(recursive: true); }
     }

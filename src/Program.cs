@@ -79,12 +79,13 @@ static class Program
         bool simge = args.Contains("--simge");
         if (tek == null)
         {
-            bool kurulum = Mutex.TryOpenExisting(@"Local\AltigecitLite-kurulum", out var k);
-            k?.Dispose();
-            if (!simge) MessageBox.Show(kurulum ? Dil.Sec("Altıgeçit Lite şu anda kuruluyor ya da kaldırılıyor. O bitince tekrar aç.", "Altıgeçit Lite is being installed or removed. Try again when it finishes.")
+            bool kurulum = GuvenliDosya.Kilit.Var(@"Local\AltigecitLite-kurulum");
+            if (!simge && !args.Contains("--hazir")) MessageBox.Show(kurulum ? Dil.Sec("Altıgeçit Lite şu anda kuruluyor ya da kaldırılıyor. O bitince tekrar aç.", "Altıgeçit Lite is being installed or removed. Try again when it finishes.")
                 : Dil.Sec("Altıgeçit veya Lite zaten açık. Windows yönlendirmesini yalnızca bir sürüm yönetebilir. Geçiş için açık sürümü tepsi simgesinden kapat.", "Altıgeçit or Lite is already open. Only one version can manage Windows routing. Close the running version from the system tray first."), "Altıgeçit Lite");
             return GuvenliDosya.ZatenAcikKodu; // kurulum bunu hata saymaz, geri dönmez
         }
+        // Kurulum açılışı bekliyorsa hata penceresi okunurken süresi dolmasın, üstüne "açılmadı" uyarısı çıkmasın.
+        void Hata(string metin) => HazirSinyali.OnayBekle(args, () => { MessageBox.Show(metin, "Altıgeçit Lite", MessageBoxButtons.OK, MessageBoxIcon.Error); return false; });
         Siteler.Liste siteler;
         try
         {
@@ -94,14 +95,12 @@ static class Program
         }
         catch (Exception e) when (KurulumIslemi.Beklenen(e))
         {
-            MessageBox.Show(string.Format(Dil.Sec("Site listesi okunamadı. Windows ayarı değiştirilmedi.\n\n{0}", "Could not read the site list. Windows settings were not changed.\n\n{0}"), e.Message), "Altıgeçit Lite",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Hata(string.Format(Dil.Sec("Site listesi okunamadı. Windows ayarı değiştirilmedi.\n\n{0}", "Could not read the site list. Windows settings were not changed.\n\n{0}"), e.Message));
             return GuvenliDosya.BaslatilamadiKodu;
         }
         catch (SocketException e)
         {
-            MessageBox.Show(string.Format(Dil.Sec("Altıgeçit Lite başlatılamadı, {0} numaralı port kullanılamıyor.\n\n{1}", "Could not start Lite. Port {0} is unavailable.\n\n{1}"), port, e.Message), "Altıgeçit Lite",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Hata(string.Format(Dil.Sec("Altıgeçit Lite başlatılamadı, {0} numaralı port kullanılamıyor.\n\n{1}", "Could not start Lite. Port {0} is unavailable.\n\n{1}"), port, e.Message));
             return GuvenliDosya.BaslatilamadiKodu;
         }
 
@@ -120,7 +119,7 @@ static class Program
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception || KurulumIslemi.Beklenen(e))
         {
-            MessageBox.Show(string.Format(Dil.Sec("Altıgeçit Lite başlatılamadı.\n\n{0}", "Altıgeçit Lite could not start.\n\n{0}"), e.Message), "Altıgeçit Lite", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Hata(string.Format(Dil.Sec("Altıgeçit Lite başlatılamadı.\n\n{0}", "Altıgeçit Lite could not start.\n\n{0}"), e.Message));
             return GuvenliDosya.BaslatilamadiKodu;
         }
         // Kurulum bekliyorsa: pencerenin mesaj döngüsü çalışmaya başlayınca haber ver (döngüden önce çökerse kurulum geri döner).
@@ -245,6 +244,9 @@ sealed class Pencere : Form
             string ipucu;
             bool otomatik = yakala.Checked;
             try { ipucu = await Task.Run(() => Discord.BaglantiIpucu(port, otomatik)); }
+            catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException
+                                        or System.ComponentModel.Win32Exception)
+            { ipucu = string.Format(Dil.Sec("Discord durumu okunamadı: {0}", "Could not check Discord. {0}"), e.Message); }
             finally { if (!IsDisposed) yardim.Enabled = true; }
             if (IsDisposed || !Visible || dilNo != dilSirasi) return;
             var anlik = BaglantiYardimi.Durum(port, sistemsiz);
@@ -252,7 +254,7 @@ sealed class Pencere : Form
             TaskDialog.ShowDialog(this, new TaskDialogPage {
                 Caption = Text, Heading = Dil.Sec("Bağlantıyı kontrol et", "Check your connection"),
                 Text = ipucu + "\n\n" + BaglantiYardimi.Metin(anlik, BaglantiYardimi.GoodbyeCalisiyor()),
-                Buttons = { TaskDialogButton.Close }
+                Buttons = { TaskDialogButton.Close }, AllowCancel = true
             });
         };
         bool baslangicta = false;
@@ -298,11 +300,13 @@ sealed class Pencere : Form
                 var onaylanan = Discord.Listele();
                 if (onaylanan.Count > 0 && MessageBox.Show(this, Dil.Sec("Discord zaten açık. Kapatıp Altıgeçit Lite üzerinden yeniden açayım mı? Görüşmedeysen kesilir.", "Discord is already running. Restart it through Lite? This will disconnect any active call."),
                         "Altıgeçit Lite", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                if (IsDisposed) return; // soru açıkken tepsiden kapatıldı
                 await Discord.YenidenBaslat(port, onaylanan: onaylanan);
             }
             catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException
                                         or System.ComponentModel.Win32Exception)
             {
+                if (IsDisposed) return;
                 Uyar(string.Format(Dil.Sec("Discord açılamadı: {0}", "Could not open Discord. {0}"), e.Message), bildirim: false); // ekran görüntüsünde de görünsün
                 MessageBox.Show(this, string.Format(Dil.Sec("Discord açılamadı: {0}", "Could not open Discord. {0}"), e.Message), "Altıgeçit Lite");
             }
@@ -694,6 +698,7 @@ sealed class Pencere : Form
             {
                 for (int j = 0; j < i; j++) silBas += satirlar[j].Satir.Length + 2;
                 silBoy = satirlar[i].Satir.Length + 2;
+                if (i == satirlar.Count - 1) silBas -= 2; // son satırın ardında satır sonu yok, öncekininki gider
             }
             satirlar.RemoveAt(i);
         }

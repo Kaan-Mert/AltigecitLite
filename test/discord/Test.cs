@@ -728,6 +728,27 @@ static class Test
         }
         Discord.UdpDenetimi = Surec.UdpVar;
 
+        // 1.7.5: Discord kapatıldıktan sonra yakalama kapatılırsa iş yarıda kalmamalı: Discord kapalı bırakılmaz.
+        HepsiniKapat();
+        Discord.Unut();
+        using (var yarim = Baslat(uygulama, "kal", temiz: true))
+        {
+            await Bekle(() => Discord.Listele().Count == 1, 4);
+            var kapatan = new Thread(() => { yarim.WaitForExit(); Discord.OtomatikIzleme = false; }) { IsBackground = true, Priority = ThreadPriority.Highest };
+            kapatan.Start();
+            string? yarimHata = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: Discord.Listele()));
+            kapatan.Join(3000);
+            Discord.OtomatikIzleme = true;
+            Kontrol("kapatma başladıktan sonra yakalama kapatılsa da Discord yeniden açılıyor", yarimHata == null && !Calisiyor(yarim.Id)
+                && await Bekle(() => Discord.Listele().Count == 1, 3), yarimHata ?? "");
+        }
+
+        // 1.7.5: bu arada kapanmış süreç "yetki yok" sayılmamalı, yoksa yanlış yönetici uyarısı verilip vazgeçiliyor.
+        int kapanan;
+        using (var kisa = Baslat(uygulama, "erken")) { kapanan = kisa.Id; kisa.WaitForExit(); }
+        await Bekle(() => !Calisiyor(kapanan), 3);
+        Kontrol("kapanmış süreç yetki sorunundan ayırt ediliyor", Surec.Ac(kapanan, Surec.SinirliSorgu, out bool yok) == null && yok);
+
         Discord.UdpSuresi = TimeSpan.FromMilliseconds(600);
         foreach (string yol in new[] { "yeni", "açılış", "kısa güncelleme" })
         {

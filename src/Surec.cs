@@ -31,9 +31,13 @@ static class Surec
 
     public static int? Oturum(int pid) => ProcessIdToSessionId((uint)pid, out uint o) ? (int)o : null;
 
-    public static SafeProcessHandle? Ac(int pid, uint erisim)
+    public static SafeProcessHandle? Ac(int pid, uint erisim) => Ac(pid, erisim, out _);
+
+    // yok: süreç bu arada kapanmış (ERROR_INVALID_PARAMETER). Erişimin reddedilmesinden ayrıdır.
+    public static SafeProcessHandle? Ac(int pid, uint erisim, out bool yok)
     {
         nint h = OpenProcess(erisim, false, pid);
+        yok = h == 0 && Marshal.GetLastPInvokeError() == 87;
         return h == 0 ? null : new SafeProcessHandle(h, ownsHandle: true);
     }
 

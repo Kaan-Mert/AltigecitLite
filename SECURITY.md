@@ -31,6 +31,10 @@ EXE dijital olarak imzalanmamıştır. ZIP içinde bulunan özet tek başına ya
 
 Etiketli bir yayın için GitHub derleme kaydı varsa [yayın kılavuzundaki](docs/YAYIN.md) komutla ZIP dosyasının hangi depoda ve iş akışında üretildiğini kontrol et. Windows imzası ve derleme kaydı farklı kontrollerdir.
 
-1. Güvendiğin ayrı bir kanaldan sürümün `SHA256SUMS.txt` ve `SURUM.txt` dosyalarını edin.
-2. `Get-FileHash -Algorithm SHA256 .\AltigecitLite-1.7.4-win-x64.zip` sonucunu `SHA256SUMS.txt` içindeki aynı adlı satırla karşılaştır. Özet farklıysa ZIP dosyasını açma.
-3. Paketi boş bir klasöre çıkar. O klasörde `Get-FileHash -Algorithm SHA256 .\AltigecitLite.exe` sonucunu `SURUM.txt` içindeki EXE satırıyla karşılaştır. Fark varsa çalıştırma.
+Dosyanın yolda bozulmadığını kontrol etmek için sürüm sayfasından `SHA256SUMS.txt` dosyasını da indir. İndirdiğin klasörde PowerShell aç ve çalıştır:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\AltigecitLite-*-win-x64.zip
+```
+
+Çıkan değer, `SHA256SUMS.txt` içindeki aynı adlı satırla aynı olmalı. Büyük ve küçük harf farkı önemsizdir. Değer farklıysa ZIP dosyasını açma. EXE’nin özeti `SURUM.txt` içindedir.

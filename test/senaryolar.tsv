@@ -527,3 +527,17 @@ arayuz	Arayüz: yüksek karşıtlıkta tüm tema metinleri tıklama alanına sı
 arayuz	Arayüz: uyarı konusu dil değişiminde yüzde 150
 arayuz	Arayüz: uyarı konusu dil değişiminde yüzde 200
 arayuz	Arayüz: gece ve sabah geçişinde ani kararma yok
+discord 8	Discord: kapatma başladıktan sonra yakalama kapatılsa da Discord yeniden açılıyor
+discord 8	Discord: kapanmış süreç yetki sorunundan ayırt ediliyor
+kurulum	Kurulum: kilit: erişimi reddedilen kilit çökertmiyor, tutuluyor sayılıyor
+arayuz	Arayüz: animasyon kareleri arayüz iş parçacığında çizilir
+kurulum	Kurulum: kurulum (1.7.5): site listesi ve kısayol 0,5 sn kilitliyken de tamamlanıyor
+cekirdek	alan adı (1.7.5): IP, bozuk ve çok uzun ad DNS'e geçmeden reddediliyor, gerçek adlar geçiyor
+cekirdek	istatistik (1.7.5): birleştirirken son sorunun nedeni sıraya bağlı kaybolmuyor
+cekirdek	silme (1.7.5): adı farklı harflerle yazılmış EXE tanınmayan dosya sayılmıyor
+kurulum	Kurulum: başlangıç: kayıttaki yol harf büyüklüğü farklı olsa da tanınıyor ve siliniyor
+arayuz	Arayüz: dolu düğmede klavye odağı görünür (gündüz)
+arayuz	Arayüz: dolu düğmede klavye odağı görünür (gece)
+arayuz	Arayüz: kurulum penceresi X ile kapanır
+arayuz	Arayüz: güncelleme penceresi X ile kapanır, düğmesi Update yazar
+arayuz	Arayüz: günlük son satırı atarken boş satır bırakmaz

@@ -137,7 +137,8 @@ static class Discord
         foreach (var s in Surec.Hepsi())
         {
             if (!s.Ad.Equals(ExeAdi, StringComparison.OrdinalIgnoreCase) || Surec.Oturum(s.Pid) != oturum) continue;
-            using var h = Surec.Ac(s.Pid, Surec.SinirliSorgu);
+            using var h = Surec.Ac(s.Pid, Surec.SinirliSorgu, out bool yok);
+            if (yok) continue;
             if (h == null) { liste.Add(new(s.Pid, s.Ust, null, null, null)); continue; } // hiçbir bilgi alınamadı
             if (!Surec.Calisiyor(h)) continue;
             var (kullanici, yonetici) = Surec.Kimlik(h);
@@ -355,6 +356,9 @@ static class Discord
             {
                 if (otomatik)
                 {
+                    if (kapatildi) Otomatikler.Add(sonBaslatma = DateTime.Now); // yarıda kalan deneme de bekleme süresine ve döngü sınırına sayılır
+                    if (engel == Engel.Guncelleme && kapatildi)
+                        throw new InvalidOperationException(Dil.Sec("Discord kapatılırken güncelleme başladı. Bitince Discord açılmazsa \"Discord'u aç\" düğmesine bas.", "An update started while Discord was closing. If Discord does not open when it finishes, select “Open Discord”."));
                     if (engel is Engel.Guncelleme or Engel.Iptal) return; // izlemeye devam et
                     if (engel == Engel.Udp && !kapatildi)
                     {
@@ -398,7 +402,8 @@ static class Discord
 
     // Önce grubun tamamını doğrula ve gerekli izinlerle tutamakları açık tut.
     // Bir süreçte bile yetki eksikse diğerlerini kapatarak yarım bir işlem başlatma.
-    // Kapatildi: engelden önce en az bir süreç kapatılmış olabilir.
+    // Kapatildi: engelden önce en az bir süreç kapatılmış olabilir. Ondan sonra iş yarıda bırakılmaz: yakalama kapatılsa da kalanlar
+    // kapatılıp Discord yeniden açılır, yoksa kullanıcının Discord'u kapalı kalırdı.
     static (List<Surecim> Kalan, Engel? Neden, bool Kapatildi) Kapat(IReadOnlyList<Surecim> karar, bool otomatik, string exe)
     {
         var bitis = DateTime.UtcNow + KapatmaSuresi;
@@ -407,7 +412,8 @@ static class Discord
         for (int tur = 0; tur < 5 && DateTime.UtcNow < bitis; tur++)
         {
             var grup = Listele();
-            if (otomatik && !OtomatikIzleme) return (grup, Engel.Iptal, kapatildi);
+            if (kapatildi && grup.Count == 0) break;
+            if (otomatik && !kapatildi && !OtomatikIzleme) return (grup, Engel.Iptal, kapatildi);
             if (grup.Any(x => !x.Bizim || x.Baslama == null || x.Yonetici != false)) return (grup, Engel.Yetki, kapatildi);
             if (!otomatik && tur == 0 && grup.Count != karar.Count) return (grup, Engel.Degisti, kapatildi);
             // Yalnız doğrulanabilen üst süreç zincirini genişlet. Zaman sırası tek başına yeterli değildir.
@@ -426,21 +432,24 @@ static class Discord
                 || !string.Equals(x.Yol, y.Yol, StringComparison.OrdinalIgnoreCase))) return (grup, Engel.Degisti, kapatildi);
             if (grup.Count == 0) break;
             var tutamaklar = new List<SafeProcessHandle>();
+            bool eksildi = false;
             try
             {
                 foreach (var x in grup)
                 {
-                    var h = Surec.Ac(x.Pid, Surec.Sonlandir | Surec.Senkron | Surec.SinirliSorgu);
+                    var h = Surec.Ac(x.Pid, Surec.Sonlandir | Surec.Senkron | Surec.SinirliSorgu, out eksildi);
+                    if (eksildi) break;
                     if (h == null) return (grup, Engel.Yetki, kapatildi);
                     tutamaklar.Add(h);
                     if (Surec.Baslama(h) != x.Baslama || !string.Equals(Surec.Yol(h), x.Yol, StringComparison.OrdinalIgnoreCase)
                         || ben == null || Surec.Kimlik(h) != (ben, false)) return (grup, Engel.Degisti, kapatildi);
                 }
+                if (eksildi) continue; // bir süreç bu arada kendiliğinden kapandı: listeyi yeniden al
                 if (!File.Exists(exe) || grup.Any(x => x.Aile != null && x.Aile != Aile(exe))) return (grup, Engel.Degisti, kapatildi);
                 if (GuncellemeSuruyor(grup) != null) return (grup, Engel.Guncelleme, kapatildi);
-                if (otomatik && UdpDenetimi(grup.Select(x => x.Pid).ToHashSet()) != false) return (grup, Engel.Udp, kapatildi);
+                if (otomatik && !kapatildi && UdpDenetimi(grup.Select(x => x.Pid).ToHashSet()) != false) return (grup, Engel.Udp, kapatildi);
                 if (!grup.ToHashSet().SetEquals(Listele())) return (grup, Engel.Degisti, kapatildi);
-                if (otomatik && !OtomatikIzleme) return (grup, Engel.Iptal, kapatildi);
+                if (otomatik && !kapatildi && !OtomatikIzleme) return (grup, Engel.Iptal, kapatildi);
                 kapatildi = true;
                 foreach (var h in tutamaklar) Surec.Bitir(h);
                 foreach (var h in tutamaklar) Surec.Bekle(h, (int)(bitis - DateTime.UtcNow).TotalMilliseconds);

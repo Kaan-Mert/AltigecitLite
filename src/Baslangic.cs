@@ -9,6 +9,7 @@ static class Baslangic
     public const string Liste = @"Software\Microsoft\Windows\CurrentVersion\Run";
     public const string Onay = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; // Görev Yöneticisi'ndeki aç/kapat
     public static string Komut(string exe) => $"\"{exe}\" --simge";
+    public static bool Bizim(KayitDegeri? kayit, string exe) => Komut(exe).Equals(kayit?.Deger as string, StringComparison.OrdinalIgnoreCase); // yol, harf büyüklüğüne bakmaz
 
     // Testler sahte defter verir.
     public static IKayitDefteri Defter = GercekKayitDefteri.Ornek;
@@ -43,7 +44,7 @@ static class Baslangic
     public static bool AcikMi(string exe, IKayitDefteri? d = null)
     {
         d ??= Defter;
-        return !DevreDisi(d, Ad) && d.Oku(Liste, Ad)?.Deger as string == Komut(exe); // klasör taşındıysa eski yol sayılmaz
+        return !DevreDisi(d, Ad) && Bizim(d.Oku(Liste, Ad), exe); // klasör taşındıysa eski yol sayılmaz
     }
 
     public static bool Acik
@@ -57,7 +58,7 @@ static class Baslangic
     {
         d ??= Defter;
         if (acik) d.Yaz(Liste, Ad, new(Komut(exe), RegistryValueKind.String));
-        else if (d.Oku(Liste, Ad)?.Deger as string == Komut(exe)) d.Sil(Liste, Ad);
+        else if (Bizim(d.Oku(Liste, Ad), exe)) d.Sil(Liste, Ad);
         else return;
         d.Sil(Onay, Ad);
     }

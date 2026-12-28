@@ -158,10 +158,16 @@ sealed class Tepki
         g.FillPath(zemin,bicim);
         if (kenar || kontrast || odak)
         {
-            var cerceve=odak ? (birincil ? yazi : ton) : kontrast ? yazi :
+            var cerceve=odak && !birincil ? ton : kontrast ? yazi :
                 birincil ? fon : Karis(((Button)c).FlatAppearance.BorderColor,ton,v);
-            using var kalem=new Pen(cerceve,odak ? 2*k : k);
+            using var kalem=new Pen(cerceve,odak && (kontrast || !birincil) ? 2*k : k);
             g.DrawPath(kalem,bicim);
+        }
+        if (odak && birincil && !kontrast) // dış kenar pencerenin renginde kalıyor: odak, düğmenin içinde görünsün
+        {
+            using var ic=Kose(RectangleF.Inflate(sinir,-3*k,-3*k),4*k);
+            using var kalem=new Pen(yazi,1.5f*k);
+            g.DrawPath(kalem,ic);
         }
         var alan=c.ClientRectangle;
         alan.Y+=(int)Math.Round(dy);
