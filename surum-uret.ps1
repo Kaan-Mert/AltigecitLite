@@ -185,8 +185,18 @@ try {
         foreach ($b in 1..12) { [pscustomobject]@{ Ad = "discord $b"; Komut = "$gecici\testler\discord\DiscordTest.exe"; Degisken = "$gecici\sahte-discord", "$b" } }
     )
     $sonuclar = $takimlar | ForEach-Object -ThrottleLimit 6 -Parallel {
-        $t = $_; $c = @(& $t.Komut @($t.Degisken))
-        [pscustomobject]@{ Ad = $t.Ad; Kod = $LASTEXITCODE; Cikti = $c }
+        # Her takımın süresi sınırlı: takılan olursa öbürlerini bekletmez, adı ve son satırı yazılır.
+        $t = $_; $sinir = 8
+        $b = [Diagnostics.ProcessStartInfo]::new($t.Komut)
+        $b.UseShellExecute = $false; $b.RedirectStandardOutput = $true; $b.StandardOutputEncoding = [Text.Encoding]::UTF8
+        foreach ($d in $t.Degisken) { $b.ArgumentList.Add($d) }
+        if ($t.Komut -eq 'python') { $b.Environment['PYTHONIOENCODING'] = 'utf-8' }
+        $s = [Diagnostics.Process]::Start($b); $oku = $s.StandardOutput.ReadToEndAsync()
+        $bitti = $s.WaitForExit($sinir * 60000)
+        if (-not $bitti) { $s.Kill($true); $s.WaitForExit(10000) | Out-Null }
+        $c = @(if ($oku.Wait(10000)) { $oku.Result -split "`r?`n" | Where-Object { $_ } })
+        if (-not $bitti) { Write-Warning "Takım $($t.Ad) $sinir dakikada bitmedi. Son satır: $($c | Select-Object -Last 1)" }
+        [pscustomobject]@{ Ad = $t.Ad; Kod = $(if ($bitti) { $s.ExitCode } else { -1 }); Cikti = $c }
     }
     if (@($sonuclar).Count -ne $takimlar.Count) { throw 'Bazı test takımları sonuç vermedi.' }
     $cikti = @($sonuclar | Sort-Object Ad | ForEach-Object Cikti)

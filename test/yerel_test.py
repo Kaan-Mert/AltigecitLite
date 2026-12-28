@@ -7,8 +7,29 @@ HOST, PORT = "www.engelli-site.test", 18881
 VERI = os.urandom(5_000_000)
 
 
+# Hiçbir bekleme sınırsız olmasın: takılan bir deneme bütün üretimi durdurmasın, nerede takıldığını söylesin.
+socket.setdefaulttimeout(90)
+
+
+def satir_oku(p, sure=60):
+    """Uygulamanın yazdığı bir sonraki satır. Gelmezse uygulamanın ne beklediğini yazıp durur."""
+    sonuc = []
+    okuyan = threading.Thread(target=lambda: sonuc.append(p.stdout.readline()), daemon=True)
+    okuyan.start(); okuyan.join(sure)
+    if sonuc:
+        return sonuc[0]
+    durum = subprocess.run(["powershell", "-NoProfile", "-Command",
+        f"$p = Get-Process -Id {p.pid}; 'pencere: [' + $p.MainWindowTitle + '], islemci: ' + $p.CPU; "
+        "$p.Threads | Group-Object ThreadState, WaitReason | ForEach-Object { $_.Name + ': ' + $_.Count }; "
+        "'WerFault: ' + @(Get-Process WerFault -ErrorAction SilentlyContinue).Count"],
+        capture_output=True, text=True, timeout=60).stdout
+    p.kill()
+    raise RuntimeError(f"uygulama {sure} saniyede satır yazmadı (PID {p.pid}, çıkış {p.poll()})\n{durum}")
+
+
 def dinle(isle):
     s = socket.create_server(("127.0.0.1", 0))
+    s.settimeout(None)  # sunucu istemci beklerken süre işlemesin
     def dongu():
         while True:
             c, _ = s.accept()
@@ -105,7 +126,7 @@ def istemci(ctx, hedef, proxy):
 
 def ac(exe, port, *ek):
     p = subprocess.Popen([exe, "--penceresiz", "--port", str(port), *ek], stdout=subprocess.PIPE, encoding="utf-8")
-    p.stdout.readline()
+    satir_oku(p)
     return p
 
 
@@ -154,7 +175,7 @@ def liste_testleri(exe, kontrol):  # adres nasıl yazılırsa yazılsın tanıns
         g = ac(kopya, PORT + 3)
         try:
             baglan_cevabi(PORT + 3, "klasik.test:25")
-            kontrol("Lite klasik liste dosyasını okumuyor", "listede yok" in g.stdout.readline())
+            kontrol("Lite klasik liste dosyasını okumuyor", "listede yok" in satir_oku(g))
         finally:
             g.kill(); g.wait()
         for ad, icerik in (("boş", "# yorum"), ("bozuk", "gecersiz..test"), ("genişleyen", "*:443")):
@@ -169,9 +190,9 @@ def liste_testleri(exe, kontrol):  # adres nasıl yazılırsa yazılsın tanıns
         try:
             for ad in ("bir.test", "www.bir.test", "alt.iki.test", "uc.test", "dort.test", "bes.test", "yedi.test"):
                 baglan_cevabi(PORT + 3, ad + ":25")
-                kontrol(f"listede tanınıyor: {ad}", "portuna izin yok" in g.stdout.readline())
+                kontrol(f"listede tanınıyor: {ad}", "portuna izin yok" in satir_oku(g))
             baglan_cevabi(PORT + 3, "alti.test:443")
-            kontrol("listede olmayan tanınmıyor: alti.test", "listede yok" in g.stdout.readline())
+            kontrol("listede olmayan tanınmıyor: alti.test", "listede yok" in satir_oku(g))
         finally:
             g.kill(); g.wait()
 
@@ -263,7 +284,7 @@ def tls_sonuc_testleri(exe, kontrol):
         k, s, s2 = os.path.join(d, "k.pem"), os.path.join(d, "s.pem"), os.path.join(d, "s2.pem")
         for cikti in (s, s2):
             subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-keyout", k if cikti == s else os.path.join(d, "k2.pem"),
-                            "-out", cikti, "-subj", "/CN=t"], check=True, capture_output=True, env={**os.environ, "MSYS_NO_PATHCONV": "1"})
+                            "-out", cikti, "-subj", "/CN=t"], check=True, capture_output=True, env={**os.environ, "MSYS_NO_PATHCONV": "1"}, timeout=60)
         def sunucu_ctx(enfazla=None, egri=None, bilet=2):
             c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain(s, k); c.num_tickets = bilet
             if enfazla: c.maximum_version = enfazla
@@ -372,7 +393,7 @@ def yari_kapali_testi(exe, kontrol):
     with tempfile.TemporaryDirectory() as d:
         k, s = os.path.join(d, "k.pem"), os.path.join(d, "s.pem")
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-keyout", k, "-out", s, "-subj", "/CN=t"],
-                       check=True, capture_output=True, env={**os.environ, "MSYS_NO_PATHCONV": "1"})
+                       check=True, capture_output=True, env={**os.environ, "MSYS_NO_PATHCONV": "1"}, timeout=60)
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.load_cert_chain(s, k); ctx.num_tickets = 0
         ist = ssl.create_default_context(cafile=s); ist.check_hostname = False
     def sunucu(bekle):
@@ -503,7 +524,7 @@ def main():
         k, s = os.path.join(d, "k.pem"), os.path.join(d, "s.pem")
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1", "-keyout", k, "-out", s,
                         "-subj", "/CN=test", "-addext", f"subjectAltName=DNS:{HOST}"], check=True, capture_output=True,
-                       env={**os.environ, "MSYS_NO_PATHCONV": "1"})
+                       env={**os.environ, "MSYS_NO_PATHCONV": "1"}, timeout=60)
         sctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         sctx.load_cert_chain(s, k)
         cctx = ssl.create_default_context(cafile=s)
