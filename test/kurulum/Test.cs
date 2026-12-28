@@ -355,9 +355,9 @@ static class Test
     }
 
     // Başka bir program: 300 ms sonra dosyayı değiştirir. Kurulum o an dosyayı okuyorsa kısa aralıklarla yeniden dener.
-    static Task BaskasiYaz(string yol) => Task.Run(async () =>
+    static Task BaskasiYaz(string yol, int ms = 300) => Task.Run(async () =>
     {
-        await Task.Delay(300);
+        await Task.Delay(ms);
         for (int i = 0; ; i++)
             try { using var f = new FileStream(yol, FileMode.Create, FileAccess.Write, FileShare.ReadWrite); f.Write("baskasinin"u8); return; }
             catch (IOException) when (i < 50) { await Task.Delay(5); }
@@ -396,6 +396,16 @@ static class Test
             degistiren!.Wait();
             Kontrol($"kurulum (1.7.6): beklerken değişen dosyanın üzerine yazılmıyor ({adim})", s.Durum != KurulumIslemi.KurulumDurumu.Kuruldu
                 && File.ReadAllText(hedef) == "baskasinin", $"({s.Durum}, {s.Hata})");
+        }
+        // 1.7.7: denetimle yedek arasında değişen EXE eski sürüm sanılmamalı (GitHub'ın yavaş makinesinde çıktı).
+        using (var k = new Kok().Guncellemeye())
+        {
+            byte[] ozet = SHA256.HashData(File.ReadAllBytes(k.O.Exe));
+            File.WriteAllText(k.O.Exe, "baskasinin");
+            bool durdu = false;
+            try { GuvenliDosya.Degistir(k.O.Exe, Yeni, ozet); } catch (IOException) { durdu = true; }
+            Kontrol("değiştirme (1.7.7): denetimden sonra değişen EXE yedek sanılıp ezilmiyor", durdu && File.ReadAllText(k.O.Exe) == "baskasinin"
+                && !File.Exists(GuvenliDosya.Yedek(k.O.Exe)) && !File.Exists(k.O.Exe + ".yeni"));
         }
         // 1.7.7: geri dönüş de beklerken değişen dosyayı silmemeli ve üzerine yazmamalı.
         foreach (bool ilkKurulum in new[] { false, true })
@@ -674,7 +684,7 @@ static class Test
                     if (no == 1 && File.Exists(hedef)) { File.Delete(hedef); silindi = true; }
                     if (no == 2 && File.Exists(hedef)) { var t = tutan = new FileStream(hedef, FileMode.Open, FileAccess.Read, FileShare.Read); _ = Task.Run(async () => { await Task.Delay(450); t.Dispose(); }); }
                     if (no == 3) k.Defter.Yaz(Baslangic.Liste, Baslangic.Ad, baskaKayit);
-                    if (no == 4 && File.Exists(hedef)) { var t = new FileStream(hedef, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); degistiren = BaskasiYaz(hedef).ContinueWith(_ => { Thread.Sleep(250); t.Dispose(); }); }
+                    if (no == 4 && File.Exists(hedef)) { var t = new FileStream(hedef, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); degistiren = BaskasiYaz(hedef, new[] { 0, 5, 15, 40, 100, 300 }[n % 6]).ContinueWith(_ => { Thread.Sleep(250); t.Dispose(); }); }
                 }
                 if (kes && a == "baslangic") { kesildi = true; throw new IOException("yapay hata"); }
             };

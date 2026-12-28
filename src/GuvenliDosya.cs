@@ -10,9 +10,15 @@ static class GuvenliDosya
 
     // Önce yanına yaz, diske indir, okuyup doğrula; sonra eskisini yedeğe kopyala ve yenisini TEK ADIMDA yerine koy
     // (aynı klasörde yeniden adlandırma). Hedef hiçbir an eksik kalmaz. Herhangi bir adımda hata olursa hedef eski hâlinde kalır.
-    public static void Degistir(string hedef, byte[] baytlar)
+    public static void Degistir(string hedef, byte[] baytlar) =>
+        Degistir(hedef, baytlar, File.Exists(hedef) ? SHA256.HashData(File.ReadAllBytes(hedef)) : null);
+
+    // beklenen: hedefin en başta görülen özeti (null: yoktu). Yedek de hedef de ona göre denetlenir: arada başka bir programın
+    // koyduğu dosya eski sürüm sanılmaz, üzerine yazılmaz.
+    public static void Degistir(string hedef, byte[] baytlar, byte[]? beklenen)
     {
         string gecici = hedef + ".yeni";
+        bool yedeklendi = false, yerinde = false;
         try
         {
             using (var d = new FileStream(gecici, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -22,19 +28,26 @@ static class GuvenliDosya
             }
             if (!SHA256.HashData(File.ReadAllBytes(gecici)).AsSpan().SequenceEqual(SHA256.HashData(baytlar)))
                 throw new IOException(Dil.Sec("Yeni sürüm diske doğru yazılamadı.", "Could not write the new version to disk correctly."));
-            if (File.Exists(hedef))
+            if (beklenen != null)
             {
+                bool Ayni(string yol) => SHA256.HashData(File.ReadAllBytes(yol)).AsSpan().SequenceEqual(beklenen);
+                yedeklendi = true;
                 Tekrarla(() => File.Copy(hedef, Yedek(hedef), overwrite: true));
+                if (!Ayni(Yedek(hedef))) throw new IOException(Dil.Sec("Önceki sürümün yedeği doğrulanamadı.", "Could not verify the backup of the previous version."));
                 Tekrarla(() =>
                 {
-                    if (!File.ReadAllBytes(hedef).AsSpan().SequenceEqual(File.ReadAllBytes(Yedek(hedef))))
-                        throw new IOException(Dil.Sec("Önceki sürümün yedeği doğrulanamadı.", "Could not verify the backup of the previous version."));
-                    File.Move(gecici, hedef, overwrite: true); // beklerken başkası değiştirdiyse üzerine yazma
+                    if (!Ayni(hedef)) throw new IOException(Dil.Sec("Kurulum sırasında program dosyası değişti.", "The executable changed during installation."));
+                    File.Move(gecici, hedef, overwrite: true);
                 });
             }
             else Tekrarla(() => File.Move(gecici, hedef));
+            yerinde = true;
         }
-        finally { Sil(gecici); }
+        finally
+        {
+            Sil(gecici);
+            if (yedeklendi && !yerinde) Sil(Yedek(hedef)); // hedefe dokunulmadı, kopyası gereksiz
+        }
     }
 
     // Yeni yazılmış bir dosyayı virüs tarayıcısı ya da dizinleyici kısa süre açık tutabilir: yerine koyma o an "erişim

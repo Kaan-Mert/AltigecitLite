@@ -603,3 +603,4 @@ discord 12	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bö
 proxy-ayari kurallar 0	proxy ayarı: kural (ayar yokken): her sıradan sonra kullanıcının son ayarı geri geliyor
 proxy-ayari kurallar 1	proxy ayarı: kural (PAC açıkken): her sıradan sonra kullanıcının son ayarı geri geliyor
 proxy-ayari kurallar 2	proxy ayarı: kural (PAC kapalıyken): her sıradan sonra kullanıcının son ayarı geri geliyor
+kurulum	Kurulum: değiştirme (1.7.7): denetimden sonra değişen EXE yedek sanılıp ezilmiyor

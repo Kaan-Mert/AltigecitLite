@@ -138,7 +138,7 @@ static class KurulumIslemi
             Directory.CreateDirectory(o.Klasor);
             o.Adim("exe");
             if (!Ayni(Ozet(o.Exe), onceki.ExeOzeti)) throw new IOException(Dil.Sec("Kurulum sırasında program dosyası değişti.", "The executable changed during installation."));
-            GuvenliDosya.Degistir(o.Exe, exe);
+            GuvenliDosya.Degistir(o.Exe, exe, onceki.ExeOzeti);
             onceki.YeniExeOzeti = SHA256.HashData(exe);
             o.Adim("liste");
             if (liste != null)
