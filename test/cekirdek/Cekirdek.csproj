@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Proxy.cs, Discord.cs ve GuvenliDosya.cs'in gerçeğini derler. İnternete çıkmaz: DNS sahte, dosyalar geçici klasörde. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Bu proje kaynakların bir kısmını derler: o derlemede atanmayan alanlar (CS0649) anlamsız. -->
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Dil.cs;../../src/Proxy.cs;../../src/Istatistik.cs;../../src/Surec.cs;../../src/Discord.cs;../../src/DiscordKaydi.cs;../../src/GuvenliDosya.cs" />
+  </ItemGroup>
+</Project>

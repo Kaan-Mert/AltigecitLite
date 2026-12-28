@@ -1,0 +1,22 @@
+**/bin/
+**/obj/
+**/__pycache__/
+.vs/
+.vscode/
+.idea/
+*.user
+*.log
+*.tmp
+*.zip
+*.exe
+*.pfx
+*.pem
+*.key
+*.dmp
+.env*
+
+# surum-uret.ps1 çıktıları
+/Arsiv/
+/Uygulama/
+/SURUM.txt
+/SHA256SUMS.txt

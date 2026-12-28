@@ -1,0 +1,36 @@
+name: Hata bildirimi
+description: Beklenmeyen bir davranışı tekrarlamamıza yardım et.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Güvenlik açığı için bu formu kullanma, özel bildirim formunu kullan.
+        Tam tanılama raporu, ham günlük, kişisel veri içeren ekran görüntüsü, kişisel yol, IP, site listesi veya proxy adresi paylaşma.
+  - type: input
+    id: surum
+    attributes:
+      label: Lite sürümü
+      description: Pencerenin başlığında yazar.
+    validations:
+      required: true
+  - type: input
+    id: ortam
+    attributes:
+      label: Windows sürümü ve çalıştırma biçimi
+      placeholder: Windows 11 x64, kurmadan çalıştırdım
+    validations:
+      required: true
+  - type: textarea
+    id: tekrar
+    attributes:
+      label: Hangi adımlarla tekrarlanıyor?
+      description: Özel adresler yerine example.org gibi örnek adlar kullan.
+    validations:
+      required: true
+  - type: textarea
+    id: sonuc
+    attributes:
+      label: Ne bekliyordun ve ne oldu?
+      description: Varsa yalnızca hata türünü ve sorunun ne sıklıkla olduğunu yaz.
+    validations:
+      required: true

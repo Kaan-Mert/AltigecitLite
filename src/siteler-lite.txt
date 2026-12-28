@@ -1,0 +1,11 @@
+# Altıgeçit Lite'tan geçecek siteler (alt alan adları dahil). Her satıra bir tane.
+# Listede olmayan her şey doğrudan bağlanır. Hepsi geçsin istersen tek satır: *
+discord.com
+discord.gg
+discord.media
+discord.dev
+discord.gift
+discordapp.com
+discordapp.net
+discordcdn.com
+discordsays.com

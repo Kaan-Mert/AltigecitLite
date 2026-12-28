@@ -1,0 +1,38 @@
+# Sürüm notları
+
+## 1.7.4
+
+- README üç adımda kurulum anlatıyor ve doğrudan indirme düğmesi içeriyor.
+- Kurulum penceresi, eski Altıgeçit kurulu değilse ondan söz etmiyor.
+- Kaynak kodu `src` klasörüne taşındı, belgeler kısaltıldı. Bağlantı ve Discord davranışı değişmedi.
+
+## 1.7.3
+
+- Gündüz ile gece arasındaki geçişte başlığın arkası artık bir anda kararmıyor.
+
+## 1.7.2
+
+- README yenilendi, gösterim ve sorumluluk reddi eklendi.
+
+## 1.7.1
+
+- Yeni açılan Discord, görüşme yokken görüşmede sanılıp bırakılmıyor. Discord açılırken kısa süreli UDP bağlantıları kurabiliyor. Lite artık bağlantının sürüp sürmediğine bakıyor.
+- Discord açılırken gösterilen gereksiz “yeniden başlatılamadı” bildirimi kaldırıldı.
+
+## 1.7.0
+
+- Türkçe ve İngilizce arayüz. İlk dil Windows’un görüntüleme dilinden seçilir, alttaki düğmeyle değişir.
+- Windows 11 başlık çubuğu gökyüzünün rengini izler.
+- Tanılama ve kopyalanan özet seçilen dilde hazırlanır.
+
+## 1.6.x
+
+- Ayrıntılar paneli ekranın yenileme hızına uyar. Günlük yenilenirken seçili metin ve okunan satır korunur.
+- Windows proxy ayarı geri yüklenemezse yeniden denenir ve kurtarma kaydı korunur.
+- Önceki proxy ayarı Windows hesabına bağlı olarak şifrelenir.
+- Paylaşılabilir özetteki program adları yalnızca tanınan türlerden üretilir.
+- Klavye, yüksek karşıtlık ve ölçekleme iyileştirmeleri.
+
+## 1.5.5
+
+- Lite’ın ilk sürümü: gündüz ve gece görünümü, uygulama içi site listesi, tanılama ve bağlantı yardımı.

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Discord.cs ve Surec.cs'in gerçeğini sahte Discord süreçleriyle dener. Süreç adı SahteDiscord.exe: gerçek Discord'a dokunmaz.
+       Çalıştırma: surum-uret.ps1 (önce sahte Discord derlenir, klasörü bu teste ilk bağımsız değişken olarak verilir). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms> <!-- Tani.cs, raporun tamamı denensin diye -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <DefineConstants>$(DefineConstants);LITE_DISCORD_TEST</DefineConstants>
+    <!-- Bu proje kaynakların bir kısmını derler: o derlemede atanmayan alanlar (CS0649) anlamsız. -->
+    <NoWarn>$(NoWarn);CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="sahte/**" />
+    <Compile Include="../../src/Dil.cs;../../src/Discord.cs;../../src/Surec.cs;../../src/DiscordKaydi.cs;../../src/Istatistik.cs;../../src/GuvenliDosya.cs;../../src/Proxy.cs;../../src/Tani.cs;../../src/Siteler.cs;../../src/WinInet.cs;../../src/Kayit.cs;../../src/SistemProxy.cs" />
+    <EmbeddedResource Include="../../src/siteler-lite.txt" LogicalName="siteler-lite.txt" />
+  </ItemGroup>
+</Project>

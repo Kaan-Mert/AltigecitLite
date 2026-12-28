@@ -1,0 +1,529 @@
+cekirdek	aynı ada eş zamanlı 20 bağlantı tek DNS sorgusu yapıyor
+cekirdek	önbellekteki ad yeniden sorulmuyor
+cekirdek	DNS'e ulaşılamazken yakın zamanda süresi dolmuş adres kullanılıyor
+cekirdek	sınırdan eski adres kullanılmıyor
+cekirdek	DNS önbelleği sınırı aşmıyor
+cekirdek	bozuk DNS cevabı çökertmiyor, ikinci sunucu deneniyor
+cekirdek	DNS: A kaydı adres
+cekirdek	DNS: Status 3 ad yok
+cekirdek	DNS: Status 2 sunucu hatası
+cekirdek	DNS: cevap listesi yok ya da yalnız CNAME: boş
+cekirdek	DNS: bozuk veri
+cekirdek	DNS: iki sunucu da SERVFAIL: 'çalışıyor' denmiyor, hata nedeni doğru
+cekirdek	DNS: NXDOMAIN ayrı söyleniyor
+cekirdek	DNS: zaman aşımı ulaşılamadı sayılıyor
+cekirdek	DNS: ağ değişiminden sonraki sorgu eski sorguya katılmıyor, eski cevap yeni önbelleğe yazılmıyor
+cekirdek	DNS: ağ değişiminden sonra da aynı ağdaki 20 istek tek sorgu
+cekirdek	ServerHello'dan TLS 1.3 okunuyor
+cekirdek	ServerHello'dan TLS 1.2 okunuyor
+cekirdek	yarım ServerHello çökertmiyor
+cekirdek	TLS: 1.3 normal el sıkışma ve bilet: tamamlandı
+cekirdek	TLS: 1.3 sunucunun kendi şifreli kayıtları tek başına tamamlanma sayılmıyor
+cekirdek	TLS: ChangeCipherSpec tek başına tamamlanma sayılmıyor
+cekirdek	TLS: HelloRetryRequest sonrası red tamamlanma değil, program uyarısı
+cekirdek	TLS: 1.3 istemciden tek şifreli kayıt (bitiş ya da şifreli uyarı) tek başına tamamlanma değil
+cekirdek	TLS: 1.3 veri yokken iki yönde close_notify tamamlanma sayılıyor (yalnızca el sıkışma gözlemi)
+cekirdek	TLS: 1.2 veri olmadan tam el sıkışma tamamlanma sayılıyor
+cekirdek	TLS: sürüm bilinmiyorsa ChangeCipherSpec + el sıkışma kuralı uygulanmıyor (HRR yanılgısı)
+cekirdek	TLS: 1.2 sertifika reddi program uyarısı
+cekirdek	TLS: parça parça gelen kayıtlar doğru izleniyor
+cekirdek	TLS: kayıt gövdesindeki 23 baytı yanıltmıyor
+cekirdek	sonuç: program uyarısı, sunucu önce kapatsa da programda
+cekirdek	sonuç: sunucu uyarısı
+cekirdek	sonuç: uyarı yok, sunucu RST
+cekirdek	sonuç: sunucunun devamı gelmedi
+cekirdek	sonuç: program şifreli kayıt gönderip kapattı: bilinmiyor (hata değil)
+cekirdek	sonuç: tamamlanmış bağlantının normal kapanışı ve sonradan RST
+cekirdek	sonuç: tamamlanmış bağlantıda normal kapanış uyarısı hata sayılmıyor
+cekirdek	sonuç (1.5.2): TLS 1.3 biletsiz sunucunun düzgün kapanışı belirsiz, 'el sıkışması bitmeden' değil
+cekirdek	sonuç (1.5.2): TLS 1.2'de aynı durum el sıkışması bitmeden kapanış
+cekirdek	sonuç (1.5.2): şifreli program kaydından sonra RST yine sunucu tarafı; TLS 1.3'te 'bitmeden' denmiyor, 1.2'de deniyor
+cekirdek	sonuç (1.5.2): TLS 1.3 sonradan kesilme 'veri aktarılırken' demiyor, reddi de olasılık sayıyor
+cekirdek	NO_PROXY'den Discord'u kapsayanlar çıkıyor, gerisi kalıyor
+cekirdek	NO_PROXY=* tamamen çıkıyor, boş kalmıyor
+cekirdek	alt alan adı da kapsıyor
+cekirdek	açılan Discord'un ortamı düzeltiliyor
+cekirdek	güncelleyici: HTTPS_PROXY Altıgeçit
+cekirdek	güncelleyici: HTTPS_PROXY silinmiş, ALL_PROXY Altıgeçit
+cekirdek	güncelleyici: hiç değişken yok, doğrudan gidiyor
+cekirdek	güncelleyici: REQUEST_METHOD varken proxy yok sayılıyor
+cekirdek	güncelleyici: NO_PROXY Discord'u kapsıyor
+cekirdek	güncelleyici: elle proxy açık, HTTPS_PROXY silinmişse elle proxy kazanıyor
+cekirdek	güncelleyici: elle proxy açık ama HTTPS_PROXY duruyorsa Altıgeçit
+cekirdek	güncelleyici: protokole göre elle proxy ayrıştırılamıyor, ALL_PROXY kalıyor
+cekirdek	güncelleyici: NO_PROXY boşsa Windows istisnaları Discord'u atlatıyor
+cekirdek	güncelleyici: Altıgeçit'in koyduğu NO_PROXY istisnaları devre dışı bırakıyor
+cekirdek	güncelleyici: elle proxy Altıgeçit'in kendisiyse sorun yok
+cekirdek	güncelleyici: yalnızca cdn.discordapp.com istisnası güncelleyiciyi etkilemiyor (1.5.0 yanlış uyarı veriyordu)
+cekirdek	NO_PROXY: cdn.discordapp.com güncelleyiciyi kapsamıyor
+cekirdek	NO_PROXY: discord.com ve .discord.com alt adı kapsıyor
+cekirdek	NO_PROXY: updates.discord.com tam ad kapsıyor
+cekirdek	NO_PROXY: * her şeyi kapsıyor
+cekirdek	NO_PROXY: ortam değişkeninde *.discord.com kapsamıyor (kütüphane joker tanımıyor)
+cekirdek	NO_PROXY: Windows istisnasında *.discord.com kapsıyor (kütüphane *. temizliyor)
+cekirdek	NO_PROXY: notdiscord.com ve IP aralığı kapsamıyor
+cekirdek	NO_PROXY: IP hedefte aralık kuralı
+cekirdek	ortam: yalnızca dört proxy değişkeni tutuluyor
+cekirdek	kayıt: Discord'un açılışından sonra başlayan oturum seçiliyor (aynı saniyedeki önceki oturum değil)
+cekirdek	kayıt: arkadaştaki hata satırı: başarısız, ConnectionReset, 26. deneme
+cekirdek	kayıt: kurulum kimliği ve adres tutulmuyor
+cekirdek	kayıt: APP ve PHOENIX ayrı
+cekirdek	kayıt: eski başarıdan sonra yeni başarısızlık: son oturumun sonucu
+cekirdek	kayıt: açılıştan sonra oturum yoksa eşleşme yok (bilinmiyor)
+cekirdek	kayıt: ilk oturum kendi sonucunu veriyor
+cekirdek	kayıt: sertifika ve tünel hataları ayrılıyor
+cekirdek	kayıt: okunamayan dosya 'okunamadı' (null) veriyor
+cekirdek	kayıt: Discord dosyayı açık tutarken (paylaşımlı) okunabiliyor
+cekirdek	başlatıcı kaydı: son seçim okunuyor
+cekirdek	özet: kullanıcının eklediği site ve Discord dışı program adı paylaşılmıyor
+cekirdek	ilk kurulum yazılıyor
+cekirdek	güncellemede eski sürüm yedekleniyor
+cekirdek	yeni sürüm açılamazsa eskisine dönülüyor
+cekirdek	değiştirilemeyen sürüm bozulmuyor, yarım dosya kalmıyor
+cekirdek	kaldırma yardımcısı kendi kopyasını PID'le bekleyip siliyor, ping ve -Recurse yok
+cekirdek	TLS (1.5.2): 1.2 sunucunun son kaydı: başlık 4/5, 5/5 ve gövde 39/40'ta sayılmıyor, 40/40'ta bir kez
+cekirdek	TLS (1.5.2): 1.2 programın son kaydı: başlık 4/5, 5/5 ve gövde 39/40'ta sayılmıyor, 40/40'ta bir kez
+cekirdek	TLS (1.5.2): 1.3 sunucunun son kaydı: başlık 4/5, 5/5 ve gövde 39/40'ta sayılmıyor, 40/40'ta bir kez
+cekirdek	TLS (1.5.2): 1.3 programın son kaydı: başlık 5/5 ve gövde 39/40'ta sayılmıyor, 40/40'tan sonra bir kez
+cekirdek	TLS (1.5.2): gövdesi gelmeden kapanan sunucu kaydı tamamlanma sayılmıyor (iki yönde de bekleniyor)
+cekirdek	TLS (1.5.2): gövdesiz (0 bayt) kayıt başlıkla tamam sayılıyor
+cekirdek	TLS (1.5.2): sayaç sürüme göre ayrı yazılıyor, 'TLS tamamlandı' denmiyor
+cekirdek	gözlem (1.5.2): ilk sürecin kendi bağlantıları
+cekirdek	gözlem (1.5.2): ikinci süreç hiç bağlanmadıysa ilkinin bağlantıları ona yazılmıyor
+cekirdek	gözlem (1.5.2): eski süreçten geç gelen kapanış yeni sürecin gözlemini değiştirmiyor, ayrıca doğrulanmamış diye yazılıyor
+cekirdek	gözlem (1.5.2): aynı PID farklı açılış zamanıyla eşleşmiyor
+cekirdek	gözlem (1.5.2): ikinci süreç bağlanınca yalnızca kendi bağlantısı
+cekirdek	özet (1.5.2): 'Discord' ile başlayan ilgisiz program adı paylaşılmıyor
+cekirdek	özet (1.5.2): bilinen sitenin tanınmayan alt adları '*.discord.com' olarak birleşiyor, bilinen adresler korunuyor
+cekirdek	özet (1.5.2): izinli etiket listesi
+cekirdek	günlük (1.5.2): APP kurulurken yeni oturumda PHOENIX bitince APP koruması sürüyor
+cekirdek	günlük (1.5.2): koruma 10 dakikadan eski kurulum izinde bitiyor
+cekirdek	günlük (1.5.2): APP kurulumu 'complete' ile bitince koruma kalkıyor ve sonuç 'güncelleme kuruldu'
+cekirdek	günlük (1.5.2): kurulum görülmeden gelen 'complete' denetim tamamlandı, 'kuruldu' değil
+cekirdek	günlük (1.5.2): iç içe iki istek, adsız sonuç: ikisine de kesin sonuç yazılmıyor
+cekirdek	günlük (1.5.3): PHOENIX kurulurken belirsiz 'complete' onu bitirmiyor; sonraki 'güncel' yalnızca APP'nin olabilir
+cekirdek	günlük (1.5.2): iç içe isteklerde adsız kurulum satırı iki yapıyı da korumaya alıyor
+cekirdek	günlük (1.5.2): başı kesik günlükte ilk oturumun yarısı atlanıyor
+cekirdek	günlük (1.5.2): dönmüş (boş) günlükte sonuç yok
+cekirdek	günlük (1.5.2): art arda üç deneme sonra başarı: son durum güncel
+cekirdek	günlük (1.5.2): tanımsız hata türü paylaşımda genel etikete iniyor, tanımlı türler kalıyor
+cekirdek	eşleşme (1.5.2): iki aday aynı oturuma uyuyorsa önceki aday belirsiz, sonra açılan eşleşiyor
+cekirdek	eşleşme (1.5.2): aynı anda açılan iki aday ikisi de belirsiz
+cekirdek	eşleşme (1.5.2): oturumdan sonra açılan başka Discord eşleşmeyi bozmuyor
+cekirdek	klasör (1.5.2): sürüm biçimi
+cekirdek	koruma (1.5.3): gerçek kayıt: eski Discord çalışırken Phoenix kurulumu korunuyor
+cekirdek	koruma (1.5.3): gerçek kayıt: yeni açılan Discord'da (02:53:48) hiçbir an koruma yok
+cekirdek	koruma (1.5.3): gerçek kayıt: aynı izler açılış zamanına bakılmadan 1.5.2'deki gibi 10 dakika koruyor (testin kendisi hatayı görüyor)
+cekirdek	günlük (1.5.3): APP kurulurken PHOENIX için gelen adsız 'complete' APP kurulumunu bitirmiyor
+cekirdek	günlük (1.5.3): PHOENIX kurulurken APP için gelen adsız 'complete' PHOENIX kurulumunu bitirmiyor
+cekirdek	günlük (1.5.3): sıralı gerçek düzende kurulum bitiyor ve iki yapının sonucu kesin
+cekirdek	UDP (1.5.3): süreçte açık UDP soketi görülüyor (IPv4 ve IPv6), yokken yok
+discord 1	Discord: taslak açmak dosya oluşturmaz
+discord 1	Discord: boş veya bozuk liste diske yazılmaz
+discord 1	Discord: yıldız açık onay gerektirir
+discord 1	Discord: yorumlar ve tekrarlar kayıtta korunur
+discord 1	Discord: dışarıda değişen listenin üstüne yazılmaz
+discord 1	Discord: onaylı yıldız kaydı ve geçici dosya temizliği
+discord 1	Discord: kapatma arka planda, pencereyi bekletmiyor
+discord 1	Discord: açık Discord kapatıldı
+discord 1	Discord: açılan Discord'a Altıgeçit'in ayarı verildi
+discord 1	Discord: NO_PROXY'den Discord çıkarıldı, gerisi kaldı; REQUEST_METHOD verilmedi
+discord 1	Discord: çocuk sürecin gerçek yetkisi oturumla eşleşiyor
+discord 1	Discord: yönetici istemci korunur
+discord 1	Discord: yetki belirsizse istemci korunur
+discord 1	Discord: normal yetkiyle açılan sahte istemci tanındı
+discord 1	Discord: ayarı doğru olan Discord için uyarı yok
+discord 1	Discord: yeni açılan Discord yakalanıp Altıgeçit üzerinden açıldı
+discord 1	Discord: yakalanan Discord için uyarı yok
+discord 1	Discord: önceden açık Discord'a dokunulmadı
+discord 1	Discord: ayarı almadan çalışan Discord Hatalar'a yazılıyor (bildirimsiz)
+discord 1	Discord: REQUEST_METHOD'lu Discord'da asıl neden yazılıyor
+discord 1	Discord: aynı Discord için ikinci kez yazılmıyor
+discord 1	Discord: kendini yeniden başlatan Discord için yanlış uyarı yok
+discord 1	Discord: yeniden başlama Tümü'ne yazılıyor
+discord 1	Discord: erken çıkış süresi doğru ifade ediliyor
+discord 1	Discord: erken kapanan Discord bildirimle yazılıyor
+discord 1	Discord: ayarı almamış Discord'a devretme bildirimle yazılıyor, yönetici denmiyor
+discord 1	Discord: Discord klasörü dışındaki aynı adlı programa dokunulmadı
+discord 1	Discord: yeni açılan süreç yakalanır
+discord 1	Discord: açılış zamanı okunamayan sürece dokunulmaz
+discord 1	Discord: Discord klasörü dışındaki sürece dokunulmaz
+discord 1	Discord: eski bir süreç varken dokunulmaz
+discord 1	Discord: bilgisayar açılışında 3 dakikalık Discord yakalanır
+discord 1	Discord: gerçek Discord'a dokunulmadı (bölüm 1)
+discord 1	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 1)
+discord 2	Discord: deneme kopyası: yeni açılan Discord yakalanmıyor, elle de kapatılmıyor
+discord 2	Discord: sürüm klasörü: yalnız app-ozel-ad varken hedef belirsiz, oradaki sürece dokunulmuyor
+discord 2	Discord: sürüm klasörü: paylaşılan özette tanınmayan klasörün adı yok
+discord 2	Discord: başlatıcı: 90 günlük günlükteki seçim kullanılmıyor (iki yapı kurulu, Discord kapalı: belirsiz)
+discord 2	Discord: başlatıcı: dünkü seçimin klasörü silinmişse aynı yapının en yenisi (phoenix-2.0.5)
+discord 2	Discord: başlatıcı: dünkü seçim klasikse klasiğin en yenisi
+discord 2	Discord: başlatıcı: sürüm biçiminde olmayan seçim kullanılmıyor ve paylaşımda adı yazılmıyor
+discord 2	Discord: program adı: Discord ana süreci paylaşımda da adıyla
+discord 2	Discord: program adı: bilinmeyen süreç türü paylaşımda 'Discord yardımcı süreci'
+discord 2	Discord: program adı: Discord klasöründe tanınmayan program paylaşımda genel adla
+discord 2	Discord: program adı: Discord klasörü dışında 'Discord' ile başlayan program paylaşımda 'başka bir program'
+discord 2	Discord: rapor: panoya kopyalanan raporun tamamında klasör, program, alan adı, hata türü, kullanıcı adı ve PID sızmıyor
+discord 2	Discord: rapor: ayrıntılı (yalnızca bu bilgisayar) görünümde aynı bilgiler duruyor
+discord 2	Discord: rapor: iki asıl Discord aynı günlük oturumuna uyunca önce açılanın sonucu 'belirsiz' (geçmiş sonuç ayrıca), sonra açılan Phoenix'e kayıtta kendi yapısının satırı olmadığı için kesin sonuç yazılmıyor
+discord 2	Discord: gerçek Discord'a dokunulmadı (bölüm 2)
+discord 2	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 2)
+discord 3	Discord: güncellenip yeniden açılan Discord yakalanıyor: kapanmış Discord'un yarım kurulum izi korumaya almıyor
+discord 3	Discord: güncellenip yeniden açılan Discord yakalanıyor: eski hazırlık klasörü korumaya almıyor
+discord 3	Discord: ertelenen Discord kurulum bitince yakalanıyor (artık 'yeni açılmış' olmasa da)
+discord 3	Discord: bilgisayar açılışında güncellenen Discord da kurulum bitince yakalanıyor
+discord 3	Discord: gerçek Discord'a dokunulmadı (bölüm 3)
+discord 3	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 3)
+discord 4	Discord: grup değiştiğinde ebeveyn ve çocuğu da açık kaldı
+discord 4	Discord: otomatik yolda sonradan açılan ilgisiz Discord'a dokunulmadı, iş durdu
+discord 4	Discord: Phoenix, elle: ikisi kurulu, hiçbiri çalışmıyor, başlatıcı kaydı yok: belirsiz, hiçbir şey açılmıyor
+discord 4	Discord: Phoenix, elle: ikisi kurulu, hiçbiri çalışmıyor, başlatıcının son seçimi Phoenix: Phoenix açılıyor
+discord 4	Discord: Phoenix, elle: ikisi kurulu, klasik çalışıyor: klasik korunuyor
+discord 4	Discord: Phoenix, elle: ikisi kurulu, Phoenix çalışıyor: Phoenix korunuyor
+discord 4	Discord: Phoenix, otomatik: ikisi kurulu, klasik çalışıyor: klasik korunuyor
+discord 4	Discord: Phoenix, otomatik: ikisi kurulu, Phoenix çalışıyor: Phoenix korunuyor
+discord 4	Discord: Phoenix: iki yapı aynı anda çalışıyorsa belirsiz, ikisine de dokunulmuyor
+discord 4	Discord: Phoenix, elle: yalnız Phoenix kurulu, çalışmıyor: Phoenix açılıyor
+discord 4	Discord: güncelleme sürerken otomatik de elle de kapatılmıyor
+discord 4	Discord: eski güncelleme izi kilit oluşturmuyor
+discord 4	Discord: güncelleyici kaydında kurulum sürüyorsa güncelleme sürüyor sayılıyor
+discord 4	Discord: kurulum bitince güncelleme sürüyor sayılmıyor
+discord 4	Discord: Discord'un güncelleme başlatıcısına (updater_bootstrap.exe) dokunulmadı
+discord 4	Discord: paylaşılan özette Discord klasörü dışındaki sürecin yolu ve PID'i yok
+discord 4	Discord: kurulum: yeni sürüm hazır sinyali verdi
+discord 4	Discord: kurulum: yeni sürüm 'başlatılamadı' koduyla kapandı: geri dönülmez
+discord 4	Discord: kurulum: yeni sürüm 'zaten açık' koduyla kapandı: ayrı sonuç, geri dönülmez
+discord 4	Discord: kurulum: yeni sürüm sinyalsiz çöktü: geri dönülür
+discord 4	Discord: kurulum: süre doldu ama yeni sürüm çalışıyor: gecikti (geri dönülmez)
+discord 4	Discord: kurulum: her deneme yeni bir sinyal adı alıyor, eski sinyal yeni denemeyi etkilemiyor
+discord 4	Discord: kurulum: yalnızca beklenen biçimdeki sinyal adı kabul ediliyor
+discord 4	Discord: kaldırma: bilinen dosyalar silindi, başka dosya ve klasör korundu
+discord 4	Discord: kaldırma: kilitli dosya silinemedi diye bildiriliyor
+discord 4	Discord: kaldırma: kilit kalkınca yeniden denenip siliniyor, boş klasör kaldırılıyor
+discord 4	Discord: kaldırma (1.5.2): yan dosya kilitliyse EXE silinmiyor (Windows'un kaldırma komutu ona bağlı), bekleyen EXE 'korunan' sayılmıyor
+discord 4	Discord: güncelleme: EXE 30 değiştirmede hiçbir an eksik görülmedi
+discord 4	Discord: gerçek Discord'a dokunulmadı (bölüm 4)
+discord 4	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 4)
+discord 5	Discord: ertelenen Discord'da UDP varsa (görüşme olabilir) dokunulmuyor, bir kez bildiriliyor
+discord 5	Discord: erteleme yakalama kapatılınca unutuluyor
+discord 5	Discord: erteleme uzun süre izlenmeyince unutuluyor
+discord 5	Discord: Discord kapalıyken yarım kurulum izi 'Discord'u aç'ı engellemiyor
+discord 5	Discord: gerçek Discord'a dokunulmadı (bölüm 5)
+discord 5	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 5)
+discord 6	Discord: başlatıcıdan açılan Discord yakalanıyor (baslatici)
+discord 6	Discord: ara süreçten geleni yalnızca saatine bakarak kapatmıyor
+discord 6	Discord: başlatıcıdan açılan Discord yakalanıyor (baslatici-ara)
+discord 6	Discord: ikondan açılan Discord baştan sona Altıgeçit üzerinden açılıyor
+discord 6	Discord: kapatma sırasında açılan yeni Discord bekleme süresinden sonra yakalanıyor
+discord 6	Discord: modül isteği satırı güncelleme sürüyor saydırmıyor
+discord 6	Discord: gerçek Discord'a dokunulmadı (bölüm 6)
+discord 6	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 6)
+discord 7	Discord: yalnızca başlatıcı açıkken beklenip başlatıcının açtığı yapı (klasik) yakalanıyor
+discord 7	Discord: yalnızca başlatıcı açıkken beklenip başlatıcının açtığı yapı (Phoenix) yakalanıyor
+discord 7	Discord: Altıgeçit açtıktan hemen sonra kapatılıp yeniden açılan Discord da yakalanıyor
+discord 7	Discord: kapanmış başlatıcıdan doğan Discord, artık 'yeni' olmasa da yakalanıyor
+discord 7	Discord: kısa sürede en fazla üç otomatik yeniden başlatma, dördüncüde uyarıp bırakılıyor
+discord 7	Discord: Altıgeçit'in ayarını zaten almış yeni Discord'a dokunulmuyor
+discord 7	Discord: gerçek Discord'a dokunulmadı (bölüm 7)
+discord 7	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 7)
+discord 8	Discord: açılıştaki kısa UDP soketi görüşme sayılmıyor, kapanınca Discord yakalanıyor
+discord 8	Discord: süreçler değişince ilk denemeler sessiz, üst üste sürerse tek uyarı, durulunca yakalanıyor
+discord 8	Discord: yeni sırasında UDP açıkken korunuyor ve tek uyarı geliyor
+discord 8	Discord: açılış sırasında UDP açıkken korunuyor ve tek uyarı geliyor
+discord 8	Discord: kısa kurulum gerçekten algılandı
+discord 8	Discord: kısa güncelleme sırasında UDP açıkken korunuyor ve tek uyarı geliyor
+discord 8	Discord: UDP tablosu okunamadığında otomatik kapatma yapılmıyor
+discord 8	Discord: farklı klasörlerden karışık grupta hiçbir süreç kapanmıyor
+discord 8	Discord: onaydan sonra değişen gruba dokunulmuyor
+discord 8	Discord: özel adlı sürüm klasörü kapatma hedefi değil
+discord 8	Discord: gerçek Discord'a dokunulmadı (bölüm 8)
+discord 8	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 8)
+kurulum	Kurulum: güncelleme: 8 adımın her birinde hata olunca her şey öncesine dönüyor
+kurulum	Kurulum: kalıntılı ilk kurulum: 8 adımın her birinde hata olunca her şey öncesine dönüyor
+kurulum	Kurulum: temiz ilk kurulum: 8 adımın her birinde hata olunca her şey öncesine dönüyor
+kurulum	Kurulum: güncelleme: başarılı kurulum yeni EXE'yi, listeyi ve kaydı yazıyor, yedek .eski'de
+kurulum	Kurulum: güncelleme: kullanıcı 'değiştirme' derse farklı liste korunuyor
+kurulum	Kurulum: ilk kurulum yanındaki yıldız listesini onaysız almıyor
+kurulum	Kurulum: okunamayan kurulu listede yazmadan duruyor
+kurulum	Kurulum: geri dönüş eşzamanlı liste, kısayol ve kayıt değişikliğini koruyor (aktarım False)
+kurulum	Kurulum: geri dönüş eşzamanlı liste, kısayol ve kayıt değişikliğini koruyor (aktarım True)
+kurulum	Kurulum: eski kaldırma isteği aynı EXE ile yeni kurulumu silemiyor
+kurulum	Kurulum: geri dönüşte site listesi geri konamazsa sonuç 'geri dönülemedi' ve listede o öğe var
+kurulum	Kurulum: geri dönüşte EXE geri konamazsa önceki sürümün sağlam yedeği (.eski) silinmiyor
+kurulum	Kurulum: yedek önceki sürümle aynı değilse EXE'ye dokunulmuyor ve dönüş başarı sayılmıyor
+kurulum	Kurulum: kayıt yarı yazılmışken hata, kaydın geri yazımı da bozuk: 'geri dönülemedi'
+kurulum	Kurulum: geri dönüş (1.5.4): EXE 0,7 sn kilitliyken de tamamlanıyor
+kurulum	Kurulum: kaldırma yardımcısı (1.5.4): kilitli EXE çökertmiyor, 'dosya kaldı' deyip tekrar denenebiliyor
+kurulum	Kurulum: açılış: hazir -> Hazir, yeni sürüm yerinde, yedek silindi
+kurulum	Kurulum: açılış: cik2 -> Baslatilamadi, yeni sürüm yerinde
+kurulum	Kurulum: açılış: cik3 -> ZatenAcik, yeni sürüm yerinde
+kurulum	Kurulum: açılış: güncellemede yeni sürüm sinyalsiz çökünce her şey öncesine dönüyor ve önceki sürüm açılıyor
+kurulum	Kurulum: açılış (1.5.3): geri dönüldü, önceki sürüm 'hata': Acilamadi
+kurulum	Kurulum: açılış (1.5.3): geri dönüldü, önceki sürüm 'yok': Acilamadi
+kurulum	Kurulum: açılış (1.5.3): geri dönüldü, önceki sürüm 'cok': Acilamadi
+kurulum	Kurulum: açılış (1.5.3): geri dönüldü, önceki sürüm 'sinyalsiz': Baslatildi
+kurulum	Kurulum: açılış: ilk kurulumda çökünce yalnızca bu denemenin öğeleri kaldırılıyor, öncekiler eski hâlinde
+kurulum	Kurulum: açılış: süre dolduğunda canlı yeni sürüme dokunulmuyor, ikinci kopya açılmıyor, yedek duruyor
+kurulum	Kurulum: açılış: çöküşten sonra başka bir Altıgeçit kilidi tutuyorsa dosyalara dokunulmuyor
+kurulum	Kurulum: hazır sinyali: pencere yüklenirken çökerse sinyal verilmiyor, çöküş bildiriliyor
+kurulum	Kurulum: hazır sinyali: döngü çalışınca bir kez veriliyor, abonelik kalkıyor
+kurulum	Kurulum: hazır sinyali: geçersiz ad işaretlenmiyor
+kurulum	Kurulum: ayar klasörü: yalnızca bilinen tam adlar siliniyor; yabancı .tmp, metin, alt klasör ve bozuk yedek kalıyor
+kurulum	Kurulum: kaldırma: ayarlar temizleniyor, program dosyaları ve Uygulamalar kaydı yardımcıya kalıyor
+kurulum	Kurulum: kaldırma: yardımcı bu işlem için açılan klasörde, kimliği ve EXE özetiyle başlatılıyor
+kurulum	Kurulum: kaldırma: yardımcı başlamazsa başarı denmiyor, kayıt duruyor, geçici klasör temizleniyor
+kurulum	Kurulum: kaldırma: Windows'un proxy ayarı geri alınamazsa hiçbir şey silinmiyor
+kurulum	Kurulum: yardımcı yeri: doğru yer kabul ediliyor
+kurulum	Kurulum: yardımcı yeri: İndirilenler gibi başka bir klasörden çalışınca reddediliyor
+kurulum	Kurulum: yardımcı yeri: yanlış klasör adı, yanlış EXE adı, eksik ya da başka işlem kimliği reddediliyor
+kurulum	Kurulum: yardımcı yeri: kurulum klasörü beklenen yer değilse reddediliyor
+kurulum	Kurulum: yardımcı bilgisi: eksik ya da bozuk bağımsız değişkenler reddediliyor
+kurulum	Kurulum: yardımcı: yan dosya kilitliyken EXE ve Uygulamalar kaydı korunuyor
+kurulum	Kurulum: yardımcı: kilit kalkınca ikinci deneme tamamlanıyor: dosyalar, klasör ve kayıt siliniyor
+kurulum	Kurulum: yardımcı: EXE bu arada değiştiyse (yeni kurulum) hiçbir şey silinmiyor
+kurulum	Kurulum: yardımcı: dosyalar silinip kayıt silinemezse eksik durum ayrıca bildiriliyor
+kurulum	Kurulum: yardımcı: kurulum klasöründeki yabancı dosya başarısızlık değil, korunuyor
+kurulum	Kurulum: yardımcı: asıl kaldırıcı süresinde kapanmazsa 'kapanmadı' (silmeye geçilmez)
+kurulum	Kurulum: yardımcı: PID başka bir programa geçtiyse beklenmiyor
+kurulum	Kurulum: yardımcı: kapanmış kaldırıcı beklenmiyor
+kurulum	Kurulum: yardımcının temizliği: yalnızca kendi dosyaları varsa klasör siliniyor
+kurulum	Kurulum: yardımcının temizliği: tanınmayan dosya ve alt klasör kalıyor, klasör silinmiyor
+kurulum	Kurulum: kilit: Altıgeçit açıkken (başka süreç tutuyor) kurulum ve kaldırma hiçbir şeye dokunmuyor, yardımcı da kilidi alamıyor
+kurulum	Kurulum: kilit: tutan süreç kapanınca (bırakmadan da) kilit alınabiliyor
+kurulum	Kurulum: kilit: kurulum sürerken kaldırma başlamıyor
+kurulum	Kurulum: kilit: kurulum sürerken açılan normal Altıgeçit 'ilk' sayılmıyor (aynı ad)
+proxy-ayari	proxy ayarı: başlangıçta yabancı PAC onaysız değişmiyor
+proxy-ayari	proxy ayarı: yabancı PAC reddedilince yedek de yazılmıyor
+proxy-ayari	proxy ayarı: onay sırasında değişen PAC korunuyor
+proxy-ayari	proxy ayarı: çökme kalıntısı tekrar sormadan kurtarılıyor
+proxy-ayari	proxy ayarı: normal kapanış, önceki ayar boş
+proxy-ayari	proxy ayarı: normal kapanış, önceki adres açık
+proxy-ayari	proxy ayarı: normal kapanış, önceki adres kayıtlı ama kapalı
+proxy-ayari	proxy ayarı: normal kapanıp farklı portla açılma
+proxy-ayari	proxy ayarı: açıkken kullanıcı değiştirdi, dokunulmadı
+proxy-ayari	proxy ayarı: zorla kapanma, önceki ayar boş
+proxy-ayari	proxy ayarı: zorla kapanma, önceki adres açık
+proxy-ayari	proxy ayarı: zorla kapanma, önceki adres kapalı
+proxy-ayari	proxy ayarı: zorla kapanıp farklı portla açılma
+proxy-ayari	proxy ayarı: üst üste üç zorla kapanma
+proxy-ayari	proxy ayarı: kurtarma sırasında yine zorla kapanma (8881)
+proxy-ayari	proxy ayarı: kurtarma sırasında yine zorla kapanma (9000)
+proxy-ayari	proxy ayarı: kayıt yazıldı, ayar değişmeden zorla kapandı
+proxy-ayari	proxy ayarı: yeni kayıt varken başka programın /proxy.pac adresi korunuyor
+proxy-ayari	proxy ayarı: yeni kayıt varken 8881/proxy.pac da korunuyor
+proxy-ayari	proxy ayarı: yeni kayıt varken kullanıcı PAC'ı boşalttı
+proxy-ayari	proxy ayarı: eski kayıt varken başka programın /proxy.pac adresi korunuyor
+proxy-ayari	proxy ayarı: açıkken PAC kapatıldı, önceki açıktı: kapalı kalıyor
+proxy-ayari	proxy ayarı: açıkken PAC kapatıldı, önceki boştu: kapalı kalıyor
+proxy-ayari	proxy ayarı: zorla kapanmadan sonra PAC kapatıldı: kapalı kalıyor
+proxy-ayari	proxy ayarı: PAC kapatılıp yeniden açıldı: önceki ayar geri geliyor
+proxy-ayari	proxy ayarı: kaldırırken zorla kapanmadan kalan ayar geri alınıyor
+proxy-ayari	proxy ayarı: kaldırırken başkasının ayarına dokunulmuyor
+proxy-ayari	proxy ayarı: kaldırırken ayar boşsa bir şey yapılmıyor
+proxy-ayari	proxy ayarı: 1.2 - 1.2.2 zorla kapanmış, eski kayıtla kurtarma
+proxy-ayari	proxy ayarı: 1.1 zorla kapanmış: sahibi belirsiz, etkin ayar korunuyor
+proxy-ayari	proxy ayarı: altigecit-lite.pac kalmış, kayıt yok: boşaltılıyor
+proxy-ayari	proxy ayarı: altigecit-lite.pac kalmış, kayıt bozuk: ölü adres boşaltılıyor, bozuk kayıt aynen saklanıyor
+proxy-ayari	proxy ayarı: kayıt yazılamıyor: Windows ayarına dokunulmuyor
+proxy-ayari	proxy ayarı: yeni kayıt yazılamayınca eski kayıt bozulmuyor
+proxy-ayari	proxy ayarı: kalıntı varken yedek okunamıyor: açılış durur, Windows ve yedek değişmez
+proxy-ayari	proxy ayarı: kaldırırken yedek okunamıyor: hata veriyor, yedek ve ayar korunuyor
+proxy-ayari	proxy ayarı: yedek okunamıyor ve yerine yazılamıyor: Windows ayarına dokunulmuyor
+proxy-ayari	proxy ayarı: yedek biçimi: sonda satır sonu: eski adres geri geliyor
+proxy-ayari	proxy ayarı: yedek biçimi: sonda iki satır sonu: eski adres geri geliyor
+proxy-ayari	proxy ayarı: yedek biçimi: CRLF: eski adres geri geliyor
+proxy-ayari	proxy ayarı: yedek biçimi: CRLF ve sonda satır sonu: eski adres geri geliyor
+proxy-ayari	proxy ayarı: yedek biçimi: eski iki alanlı biçim, sonda satır sonu: eski adres geri geliyor
+proxy-ayari	proxy ayarı: yedek biçimi: gerçekten boş eski adres geçerli sayılıyor
+proxy-ayari	proxy ayarı: yedek biçimi: üç alanlı v2 bozuk sayılıp saklanıyor
+proxy-ayari	proxy ayarı: bozuk yedeğin kopyası alınamazsa Windows'a ve yedeğe dokunulmuyor
+proxy-ayari	proxy ayarı: kaldırırken saklanan bozuk yedek silinmiyor, bilinen dosyalar siliniyor
+proxy-ayari	proxy ayarı: kaldırırken klasör boşsa siliniyor
+yerel	PAC dosyası geliyor
+yerel	PAC başka site adıyla istenince verilmiyor
+yerel	PAC web sayfasına betik olarak katılamıyor
+yerel	kontrol: tam DPI'ı Altıgeçit'siz engelliyor
+yerel	kontrol: akis DPI'ı Altıgeçit'siz engelliyor
+yerel	akis bağlantısı, 5 MB iki yönde bozulmadan
+yerel	akis beklenen deneme sayısı 1
+yerel	kayit bağlantısı, 5 MB iki yönde bozulmadan
+yerel	kayit beklenen deneme sayısı 2
+yerel	acik bağlantısı, 5 MB iki yönde bozulmadan
+yerel	acik beklenen deneme sayısı 1
+yerel	her şeyi birleştiren DPI: 4 yöntem denenip temiz kapanıyor
+yerel	Altıgeçit hâlâ ayakta
+yerel	TLS olmayan veri hemen kapatılıyor
+yerel	TLS gibi başlayan sahte veri hemen kapatılıyor
+yerel	TLS sunucu adı CONNECT hedefiyle uyuşmayınca bağlantı kapanıyor
+yerel	50 yarım istek varken normal bağlantı çalışıyor
+yerel	yarım istekler süre dolunca kapanıyor
+yerel	yarım TLS mesajı süre dolunca kapanıyor
+yerel	513. bağlantı hemen kapanıyor
+yerel	512 boş bağlantı süre dolunca kapanıyor
+yerel	sonra normal bağlantı yine çalışıyor
+yerel	liste dışı engelleniyor: example.com:443
+yerel	liste dışı engelleniyor: notdiscord.com:443
+yerel	liste dışı engelleniyor: discord.com.evil.test:443
+yerel	liste dışı engelleniyor: 127.0.0.1:443
+yerel	liste dışı engelleniyor: 192.168.1.1:443
+yerel	liste dışı engelleniyor: [::1]:443
+yerel	izinsiz port engelleniyor: discord.com:25
+yerel	izinsiz port engelleniyor: discord.com:80
+yerel	izinsiz port engelleniyor: gateway.discord.gg:22
+yerel	liste * iken yerel adres engelleniyor: 127.0.0.1
+yerel	liste * iken yerel adres engelleniyor: 10.0.0.1
+yerel	liste * iken yerel adres engelleniyor: 192.168.1.1
+yerel	liste * iken yerel adres engelleniyor: 172.16.0.1
+yerel	liste * iken yerel adres engelleniyor: 172.31.255.1
+yerel	liste * iken yerel adres engelleniyor: 169.254.1.1
+yerel	liste * iken yerel adres engelleniyor: 100.64.0.1
+yerel	liste * iken yerel adres engelleniyor: 0.0.0.0
+yerel	liste * iken yerel adres engelleniyor: 198.18.0.1
+yerel	liste * iken yerel adres engelleniyor: 224.0.0.1
+yerel	liste * iken yerel adres engelleniyor: [::1]
+yerel	boş liste ile başlamıyor
+yerel	bozuk liste ile başlamıyor
+yerel	genişleyen liste ile başlamıyor
+yerel	listede tanınıyor: bir.test
+yerel	listede tanınıyor: www.bir.test
+yerel	listede tanınıyor: alt.iki.test
+yerel	listede tanınıyor: uc.test
+yerel	listede tanınıyor: dort.test
+yerel	listede tanınıyor: bes.test
+yerel	listede tanınıyor: yedi.test
+yerel	listede olmayan tanınmıyor: alti.test
+yerel	tam bağlantı çalışıyor
+yerel	kayıtta bağlantıyı açan program ve TLS sürümü yazıyor
+yerel	sunucu el sıkışmada kesince hemen Hatalar'a yazılıyor
+yerel	sunucu el sıkışmada kapatınca hemen Hatalar'a yazılıyor
+yerel	sunucunun devamı gelmeyince Hatalar'a yazılıyor
+yerel	program el sıkışmayı uyarısız bırakınca Hatalar'a yazılıyor
+yerel	sonra tam bağlantı yine çalışıyor
+yerel	tamamlanan bağlantı hata yazmıyor
+yerel	TLS sonucu: TLS 1.3 güvenilir, veri: 6/6 Sorunsuz
+yerel	TLS sonucu: TLS 1.2 güvenilir, veri: 6/6 Sorunsuz
+yerel	TLS sonucu: TLS 1.3 veri olmadan close_notify: 6/6 Sorunsuz
+yerel	TLS sonucu: TLS 1.3 yalnızca oturum bileti: 6/6 Sorunsuz
+yerel	TLS sonucu: TLS 1.3 sertifika reddi: 6/6 program
+yerel	TLS sonucu: TLS 1.2 sertifika reddi: 6/6 program
+yerel	TLS sonucu: TLS 1.3 HelloRetryRequest ve sertifika reddi: 6/6 program
+yerel	TLS sonucu (1.5.2): TLS 1.3 biletsiz sunucu el sıkışmasından sonra kayıt göndermeden kapattı: belirsiz, 'bitmeden' denmiyor
+yerel	TLS sonucu (1.5.2): TLS 1.3 sunucu istemci sertifikası istedi, program vermedi: 'bitmeden', 'veri aktarılırken' ve 'tamamlandı' denmiyor
+yerel	TLS sonucu: biletsiz sunucu, program veri göndermeden kapattı: hata değil, bilinmiyor
+yerel	TLS sonucu: eksik ilk mesaj ayrıca sayılıyor
+yerel	TLS sonucu: sorunsuz bağlantılar Hatalar'a satır yazmıyor
+yerel	hazır sinyali (1.5.2): --sistemsiz kopya açılınca sinyal geliyor, kopya çalışmaya devam ediyor
+yerel	deneme kopyası (1.5.2): Windows'un proxy ayarına ve çalışan Discord'a dokunmadı
+yerel	--port 70000 (1.5.4): çökmüyor, nedenini söyleyip kapanıyor
+yerel	--port -1 (1.5.4): çökmüyor, nedenini söyleyip kapanıyor
+yerel	--port 0 (1.5.4): çökmüyor, nedenini söyleyip kapanıyor
+yerel	--port abc (1.5.4): çökmüyor, nedenini söyleyip kapanıyor
+yerel	yarı kapalı (1.5.4): 1 sn sonra gelen cevap ulaşıyor ve sonuç bir kez, doğru yazılıyor
+yerel	yarı kapalı (1.5.4): 30 sn'den geç gelen cevap da ulaşıyor
+proxy-ayari	proxy ayarı: Lite klasik PAC adresini kendi kalıntısı saymıyor
+proxy-ayari	proxy ayarı: Lite kaldırılırken klasik PAC korunuyor
+proxy-ayari	proxy ayarı: Lite kapanışında onaylı eski PAC geri geliyor
+kurulum	Kurulum: Lite bağımsız kayıtla kuruluyor
+kurulum	Kurulum: Lite kaldırılınca klasik kayıtlar korunuyor
+kurulum	Kurulum: Yardım süreç denetiminin sınırlarını açıklıyor
+yerel	Lite klasik liste dosyasını okumuyor
+yerel	Lite klasik PAC yolunu sunmuyor
+kurulum	Kurulum: Klasik kayıt yoksa başlangıç serbest
+kurulum	Kurulum: Silinmiş klasik EXE başlangıcı engellemiyor
+kurulum	Kurulum: Etkin klasik başlangıç çakışması algılanıyor
+kurulum	Kurulum: Devre dışı klasik başlangıç Lite'ı engellemiyor
+discord 1	Discord: Yardım Discord kapalı ve yakalama kapalı durumunu ayırıyor
+discord 1	Discord: Yardım yanlış yönlendirmede Discord'u kendisi kapatmıyor
+kurulum	Kurulum: Panel başlangıçta kapalı
+kurulum	Kurulum: Panel hareket kapalıyken hemen açılıyor
+kurulum	Kurulum: Panel kapanınca yer kaplamıyor
+kurulum	Kurulum: Tema hedefi hilalin dışını da kapsıyor
+kurulum	Kurulum: Tema hedefi ölçekleniyor ve tünele taşmıyor
+proxy-ayari	proxy ayarı: v3 yedeği kullanıcı DPAPI ile açılıyor ve adres diskte görünmüyor
+proxy-ayari	proxy ayarı: v2 yedeği korumalı biçime geçiyor ve ikinci kapanmada kurtarılıyor
+proxy-ayari	proxy ayarı: kesik v3 kaydı açılışta ve kaldırmada korunuyor
+proxy-ayari	proxy ayarı: DPAPI ile açılamayan kayıt eski biçime düşmüyor
+proxy-ayari	proxy ayarı: korumalı içerik hatalıysa geri yükleme duruyor
+proxy-ayari	proxy ayarı: kilitli geçici dosyada eski v2 ve Windows ayarı korunuyor
+proxy-ayari	proxy ayarı: kaldırmada PAC boşken de bozuk eski dosya korumalı saklanıyor
+proxy-ayari	proxy ayarı: kaldırmada başka PAC etkinken açılamayan v3 korunuyor
+proxy-ayari	proxy ayarı: yabancı PAC için onay verilmezse bozuk eski kayıt yerinde kalıyor
+proxy-ayari	proxy ayarı: boş eski dosyanın korumalı kopyası bayt kaybetmiyor
+proxy-ayari	proxy ayarı: yeni bozuk yedek var olan yedeğin üzerine yazılmıyor
+kurulum	Kurulum: kaldırma: kurtarma yedeğinin konumu ve gizlilik uyarısı yardımcıya gidiyor
+arayuz	Arayüz: yerel ayrıntılar açıkken panoya yalnızca özet gider
+arayuz	Arayüz: yerel ayrıntılar kapalıyken panoya yalnızca özet gider
+arayuz	Arayüz: gömülü liste açılışta değişmemiş
+arayuz	Arayüz: boş liste kaydedilemez
+arayuz	Arayüz: hatalı satır kaydı engeller
+arayuz	Arayüz: yıldızın kapsamı kayıttan önce görünür
+arayuz	Arayüz: tekrar sayısı gösterilir
+arayuz	Arayüz: Kaydet doğru dosyaya yazar
+arayuz	Arayüz: özel liste gece görünümünde yeniden açılır
+arayuz	Arayüz: Vazgeç özel listeyi korur
+proxy-ayari	proxy ayarı: kapanışta okuma hatası yedeği korur ve sonraki açılış kurtarır
+proxy-ayari	proxy ayarı: kapanışta yazma hatası yedeği korur ve sonraki açılış kurtarır
+kurulum	Kurulum: kilit: uyarı açık kalsa bile sahip çıkınca yeni uygulama başlayabilir
+discord 8	Discord: izleme aynı ana süreci tekrar okumaz ve alt süreci ana saymaz
+discord 8	Discord: PID tekrarında ve tam denetimde ortam yeniden okunur
+kurulum	Kurulum: onay: kullanıcı yanıtı açılış süresini tüketmez
+kurulum	Kurulum: onay: ret hazır sayılmaz ve süre yeniden işler
+arayuz	Arayüz: günlük klavye sırasındadır ve seçilen sekmenin adını taşır
+arayuz	Arayüz: kopyalama onayı geçicidir
+cekirdek	uzun oturumda yeni uyarı gelir ve yakın tekrar bastırılır
+cekirdek	sayaç sınırı görünür ve özel adlar gizli kalır
+kurulum	Kurulum: onay: yanıtsız soru sınırlı beklenir ve hazır sayılmaz
+kurulum	Kurulum: onay: yanıt sinyali gelmeden alt süreç çıkarsa kod 1 tanınır
+kurulum	Kurulum: onay: yanıt sinyali gelmeden alt süreç çıkarsa kod 2 tanınır
+discord 8	Discord: yardım metni yalnız güvenli hata alanlarını önerir
+arayuz	Arayüz: kaynak kimliği yalnız yerel ayrıntıda görünür
+arayuz	Arayüz: özet görünümünde kaynak kimliği yok
+cekirdek	bildirim: ayarsız süreç yalnız devirde uyarır
+cekirdek	bildirim: başka proxy devirde de sessiz kalır
+cekirdek	bildirim: uyarının dili kararı değiştirmez
+cekirdek	özet: yerel ad paylaşım türünü belirlemez
+arayuz	Arayüz: tanılama denetimlerinin Türkçe adları erişilebilir
+arayuz	Arayüz: günlük son satırı takip eder
+arayuz	Arayüz: günlük ortadan kayıt atarken seçimi ve kaydırmayı korur
+arayuz	Arayüz: hata süzgeci seçimle birlikte korunur
+arayuz	Arayüz: liste yolu okunabilir ve değiştirilemez
+arayuz	Arayüz: geçiş ortasında açılan düzenleyici hedef temayı kullanır
+arayuz	Arayüz: liste yerleşimi yüzde 150
+arayuz	Arayüz: liste yerleşimi yüzde 200
+arayuz	Arayüz: günlük seçim olmadan yukarı kaydırıldığında sona atlamaz
+arayuz	Arayüz: alt satırın Türkçe işaretleri ve noktalı noktasız harfleri ayrı
+arayuz	Arayüz: bilinmeyen ekran hızı ve üst sınır
+arayuz	Arayüz: kare takvimi gecikince eski kareleri atlar
+arayuz	Arayüz: açılışta boşluk panelle birlikte gelir
+arayuz	Arayüz: hızlı yön değiştirmede son tık ve kapalı yükseklik korunur
+arayuz	Arayüz: hassas sayaç olmadan animasyon tamamlanır
+arayuz	Arayüz: hareket kapalıysa kapanış anında tamamlanır
+arayuz	Arayüz: geçiş sürerken pencere güvenle kapanır
+arayuz	Arayüz: sekme değişiminden sonra panel ve alt çubuk hizalı kalır
+arayuz	Arayüz: Windows dili ve güvenli varsayılan
+arayuz	Arayüz: dil tercihi yalnız iki bayt ve yabancı dosya korunur
+arayuz	Arayüz: geçersiz dil hiçbir kaynak yüklemez
+arayuz	Arayüz: dil kaydı başarısızsa önceki tercih korunur
+arayuz	Arayüz: kaldırma dil tercihini temizler
+arayuz	Arayüz: İngilizceye geçince açık sekme ve pencere korunur
+arayuz	Arayüz: dil değişikliği bağlantı kararını etkilemez
+arayuz	Arayüz: dil değişikliği sayaçları bölmez
+arayuz	Arayüz: İngilizce tekil ve çoğul
+arayuz	Arayüz: dil düğmesi çakışmaz
+arayuz	Arayüz: İngilizce kopyada da kişisel alanlar yok
+arayuz	Arayüz: İngilizce liste ve erişilebilir düğmeler
+arayuz	Arayüz: Türkçeye dönüşte metin ve özet yenilenir
+arayuz	Arayüz: yerel başlık gökyüzü ve metin karşıtlığı
+kurulum	Kurulum: dil bağımsız geri dönüş ve İngilizce hata
+cekirdek	dil güncelleme kaydının yorumunu ve kurulum korumasını değiştirmez
+arayuz	Arayüz: İngilizce açılış ve alt satır yüzde 150
+arayuz	Arayüz: İngilizce açılış ve alt satır yüzde 200
+arayuz	Arayüz: aynı anda tek DNS yenilemesi başlar
+arayuz	Arayüz: DNS testinden sonra yenileme yeniden açılır
+arayuz	Arayüz: yardımcı süreç adı değişir ve iki sayaç da korunur
+arayuz	Arayüz: önceki DNS ve bağlantı hataları yeni dilde görünür
+arayuz	Arayüz: kopyalandı etiketi yerleşimi ve dil gizliliğini korur
+arayuz	Arayüz: yüksek karşıtlıkta tüm tema metinleri tıklama alanına sığar
+arayuz	Arayüz: uyarı konusu dil değişiminde yüzde 150
+arayuz	Arayüz: uyarı konusu dil değişiminde yüzde 200
+arayuz	Arayüz: gece ve sabah geçişinde ani kararma yok
