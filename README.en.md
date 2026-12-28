@@ -9,7 +9,7 @@
 The first message of an HTTPS connection carries the site name in plain text. Some networks use deep packet inspection (DPI) to read that name and drop the connection. Altıgeçit Lite is a small Windows app that splits this first message for the sites you choose. It does not decrypt traffic and needs no certificate, driver or administrator access.
 
 <p align="center">
-  <a href="https://github.com/Kaan-Mert/AltigecitLite/releases/latest/download/AltigecitLite-1.7.4-win-x64.zip"><img src="docs/download.svg" width="340" alt="Download Altıgeçit Lite. Windows 11, 64-bit, ZIP"></a>
+  <a href="https://github.com/Kaan-Mert/AltigecitLite/releases/latest"><img src="docs/download.svg" width="340" alt="Download Altıgeçit Lite. Windows 11, 64-bit, ZIP"></a>
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@ The first message of an HTTPS connection carries the site name in plain text. So
 
 ## Download and install
 
-1. Press **Download** above. The file is named `AltigecitLite-1.7.4-win-x64.zip`.
+1. Press **Download** above. On the page that opens, click the file whose name ends with `win-x64.zip`.
 2. Right-click the ZIP and choose **Extract All**. Open `AltigecitLite.exe` in the extracted folder and press **Install**.
 3. Open your browser or Discord as usual.
 

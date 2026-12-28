@@ -149,10 +149,6 @@ try {
     $kimlik = Kimlik ($kaynak | ForEach-Object { [pscustomobject]@{ Yol = $_.Replace('\', '/'); Icerik = [IO.File]::ReadAllBytes("$gecici\kaynak\$_") } })
     $proje = ([xml](Get-Content -LiteralPath "$gecici\kaynak\src\AltigecitLite.csproj" -Raw)).Project.PropertyGroup
     $surum = $proje.Version
-    # İndirme düğmesi sürüm adını taşır: unutulursa bağlantı kırılır.
-    foreach ($sayfa in 'README.md', 'README.en.md') {
-        if (-not (Get-Content -LiteralPath "$gecici\kaynak\$sayfa" -Raw).Contains("/releases/latest/download/AltigecitLite-$surum-win-x64.zip")) { throw "$sayfa içindeki indirme bağlantısı $surum sürümünü göstermiyor." }
-    }
 
     # 2) Aynı sürüm numarasıyla farklı kaynak arşivlenmiş mi? Dağıtım dosyalarına dokunmadan önce.
     $arsivYolu = "$kok\Arsiv\AltigecitLite-$surum-kaynak.zip"

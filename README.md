@@ -9,7 +9,7 @@
 HTTPS bağlantısının ilk mesajında gidilen sitenin adı açık yazar. Bazı ağlar derin paket incelemesiyle (DPI) bu ada bakıp bağlantıyı keser. Altıgeçit Lite, seçtiğin siteler için bu ilk mesajı bölerek gönderen küçük bir Windows uygulamasıdır. Şifreyi çözmez; sertifika, sürücü ya da yönetici izni istemez.
 
 <p align="center">
-  <a href="https://github.com/Kaan-Mert/AltigecitLite/releases/latest/download/AltigecitLite-1.7.4-win-x64.zip"><img src="docs/indir.svg" width="340" alt="Altıgeçit Lite'ı indir. Windows 11, 64 bit, ZIP"></a>
+  <a href="https://github.com/Kaan-Mert/AltigecitLite/releases/latest"><img src="docs/indir.svg" width="340" alt="Altıgeçit Lite'ı indir. Windows 11, 64 bit, ZIP"></a>
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@ HTTPS bağlantısının ilk mesajında gidilen sitenin adı açık yazar. Bazı 
 
 ## İndir ve kur
 
-1. Yukarıdaki **İndir** düğmesine bas. İnen dosyanın adı `AltigecitLite-1.7.4-win-x64.zip`.
+1. Yukarıdaki **İndir** düğmesine bas. Açılan sayfada adı `win-x64.zip` ile biten dosyaya tıkla.
 2. ZIP’e sağ tıkla, **Tümünü ayıkla**’yı seç. Çıkan klasörde `AltigecitLite.exe` dosyasını aç ve **Kur**’a bas.
 3. Tarayıcını ya da Discord’u her zamanki gibi aç.
 

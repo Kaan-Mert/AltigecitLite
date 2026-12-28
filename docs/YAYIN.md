@@ -3,7 +3,7 @@
 ## 1. Kaynağı kontrol et
 
 - [ ] Pencereyi iki dilde, gündüz ve gece görünümünde, farklı ölçeklerde ve yüksek karşıtlıkta gerçek ekranda kontrol et.
-- [ ] Proje sürümüyle [sürüm notlarını](../CHANGELOG.md) ve her iki README’deki paket adını eşleştir. Daha önce yayımlanan bir numarayı farklı bir paket için kullanma.
+- [ ] Proje sürümüyle [sürüm notlarını](../CHANGELOG.md) eşleştir. Daha önce yayımlanan bir numarayı farklı bir paket için kullanma.
 - [ ] Temiz bir çalışma kopyasında `git ls-files` listesini incele. Çalışma notları, kişisel ayarlar, günlükler, sertifika anahtarları, ZIP ve EXE dosyaları kaynak deposunda yer almamalı.
 - [ ] Betikteki kaynak listesiyle izlenen dosyaları karşılaştır. Özet için metinler UTF-8 ve LF biçimine getirilir. Kaynak kimliği belgeleri ve testleri de kapsar.
 

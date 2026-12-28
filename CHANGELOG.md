@@ -2,7 +2,7 @@
 
 ## 1.7.4
 
-- README üç adımda kurulum anlatıyor ve doğrudan indirme düğmesi içeriyor.
+- README üç adımda kurulum anlatıyor, indirme düğmesi son sürümün sayfasını açıyor.
 - Kurulum penceresi, eski Altıgeçit kurulu değilse ondan söz etmiyor.
 - Kaynak kodu `src` klasörüne taşındı, belgeler kısaltıldı. Bağlantı ve Discord davranışı değişmedi.
 
