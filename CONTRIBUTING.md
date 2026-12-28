@@ -1,6 +1,6 @@
 # Altıgeçit Lite’a katkı
 
-Bir hatayı bildirirken beklediğin ve gördüğün sonucu, en kısa tekrar adımlarını ve Tanılama’daki sürüm kimliğini yaz. Gerçek bağlantı kaydı yerine örnek veri kullan. Güvenlik açığını herkese açık kayda ekleme. [Özel bildirim yolunu izle](SECURITY.md).
+Bir hatayı bildirirken beklediğin ve gördüğün sonucu, en kısa tekrar adımlarını ve pencerenin başlığındaki sürümü yaz. Gerçek bağlantı kaydı yerine örnek veri kullan. Güvenlik açığını herkese açık kayda ekleme. [Özel bildirim yolunu izle](SECURITY.md).
 
 ## Yerel doğrulama
 

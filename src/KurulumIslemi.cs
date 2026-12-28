@@ -190,9 +190,24 @@ static class KurulumIslemi
     // başka bir programın yaptığı değişikliğin üzerine yazılmaz.
     static void YerineKoy(string gecici, string yol, byte[]? beklenen) => GuvenliDosya.Tekrarla(() =>
     {
-        if (!Ayni(Oku(yol), beklenen)) throw new IOException(string.Format(Dil.Sec("Kurulum sırasında bir dosya değişti: {0}", "A file changed during installation: {0}"), Path.GetFileName(yol)));
+        if (!Ayni(Oku(yol), beklenen)) throw Degisti(yol);
         File.Move(gecici, yol, overwrite: beklenen != null);
     });
+
+    static IOException Degisti(string yol) =>
+        new(string.Format(Dil.Sec("Kurulum sırasında bir dosya değişti: {0}", "A file changed during installation: {0}"), Path.GetFileName(yol)));
+
+    // Kurulumun yazdığı dosyayı siler. Her denemede yeniden bakılır: beklerken başkası değiştirdiyse dosya kalır.
+    static bool BizimseSil(string yol, Func<bool> bizim)
+    {
+        GuvenliDosya.Tekrarla(() =>
+        {
+            if (!File.Exists(yol)) return;
+            if (!bizim()) throw Degisti(yol);
+            File.Delete(yol);
+        });
+        return !File.Exists(yol);
+    }
 
     static void DosyaYaz(string yol, byte[] icerik, byte[]? beklenen)
     {
@@ -222,11 +237,7 @@ static class KurulumIslemi
         if (on.YeniExeOzeti != null) Dene("exe", Dil.Sec("program dosyası", "executable"), () =>
         {
             if (!Ayni(Ozet(o.Exe), on.YeniExeOzeti)) return false;
-            if (!on.ExeVardi)
-            {
-                if (File.Exists(o.Exe)) GuvenliDosya.Tekrarla(() => File.Delete(o.Exe));
-                return !File.Exists(o.Exe);
-            }
+            if (!on.ExeVardi) return BizimseSil(o.Exe, () => Ayni(Ozet(o.Exe), on.YeniExeOzeti));
             string yedek = GuvenliDosya.Yedek(o.Exe);
             if (!Ayni(Ozet(o.Exe), on.ExeOzeti))
             {
@@ -234,7 +245,14 @@ static class KurulumIslemi
                 // Yeni yazılan EXE'yi virüs tarayıcısı kısa süre açık tutabilir: yeniden dene. Kopya önce yanına yazılıp tek adımda konur.
                 string gecici = o.Exe + ".yeni";
                 GuvenliDosya.Tekrarla(() => File.Copy(yedek, gecici, overwrite: true));
-                try { GuvenliDosya.Tekrarla(() => File.Move(gecici, o.Exe, overwrite: true)); }
+                try
+                {
+                    GuvenliDosya.Tekrarla(() =>
+                    {
+                        if (!Ayni(Ozet(o.Exe), on.YeniExeOzeti)) throw Degisti(o.Exe);
+                        File.Move(gecici, o.Exe, overwrite: true);
+                    });
+                }
                 finally { GuvenliDosya.Sil(gecici); }
             }
             if (!Ayni(Ozet(o.Exe), on.ExeOzeti)) return false; // yedek yerinde kalır
@@ -245,7 +263,7 @@ static class KurulumIslemi
         {
             bool liste = yol == o.Liste;
             Dene(liste ? "liste" : "kisayol", liste ? Dil.Sec("site listesi", "site list") : KisayolAdi(yol), () =>
-                Ayni(Oku(yol), yazilan) && DosyayiGeriKoy(yol, liste ? on.Liste : on.Kisayollar[yol]));
+                Ayni(Oku(yol), yazilan) && DosyayiGeriKoy(yol, liste ? on.Liste : on.Kisayollar[yol], yazilan));
         }
         foreach (var ((anahtar, ad), (eski, yeni)) in on.YazilanKayitlar)
         {
@@ -275,15 +293,10 @@ static class KurulumIslemi
         return d;
     }
 
-    static bool DosyayiGeriKoy(string yol, byte[]? onceki)
+    static bool DosyayiGeriKoy(string yol, byte[]? onceki, byte[] yazilan)
     {
-        if (onceki == null)
-        {
-            if (File.Exists(yol)) GuvenliDosya.Tekrarla(() => File.Delete(yol));
-            return !File.Exists(yol);
-        }
-        var simdiki = Oku(yol);
-        if (!Ayni(simdiki, onceki)) DosyaYaz(yol, onceki, simdiki);
+        if (onceki == null) return BizimseSil(yol, () => Ayni(Oku(yol), yazilan));
+        if (!Ayni(yazilan, onceki)) DosyaYaz(yol, onceki, yazilan);
         return Ayni(Oku(yol), onceki);
     }
 
@@ -299,8 +312,8 @@ static class KurulumIslemi
     {
         var (olay, ad) = GuvenliDosya.HazirOlayi();
         using (olay)
-        using (var soru = new EventWaitHandle(false, EventResetMode.ManualReset, ad + "-soru"))
-        using (var yanit = new EventWaitHandle(false, EventResetMode.ManualReset, ad + "-yanit"))
+        using (var soru = new Semaphore(0, int.MaxValue, ad + "-soru")) // sayılır: art arda açılan pencerelerin sinyalleri birleşmez
+        using (var yanit = new Semaphore(0, int.MaxValue, ad + "-yanit"))
             try
             {
                 using var p = baslat(exe, ["--hazir", ad]);
@@ -473,7 +486,8 @@ static class KurulumIslemi
         catch (Exception e) when (Beklenen(e)) { return new(SilmeDurumu.DosyaKaldi, new([o.Exe], [], false), e.Message); } // kullanımda: tekrar denenebilir
         if (simdiki != ozet) return new(SilmeDurumu.ExeDegismis, null, null);
         o.Adim("son:dosyalar");
-        var s = GuvenliDosya.UygulamaDosyalariniSil(o.Klasor, sure);
+        var s = GuvenliDosya.UygulamaDosyalariniSil(o.Klasor, sure, () => KurulumOzeti(o) == ozet);
+        if (s.ExeDegisti) return new(SilmeDurumu.ExeDegismis, null, null);
         if (!s.ExeYok) return new(SilmeDurumu.DosyaKaldi, s, null);
         try
         {
@@ -518,19 +532,28 @@ static class HazirSinyali
 
     public static bool OnayBekle(string[] args, Func<bool> sor)
     {
-        if (!Isaretle(args, "-soru")) return sor();
+        if (!Say(args, "-soru")) return sor();
         try { return sor(); }
-        finally { Isaretle(args, "-yanit"); }
+        finally { Say(args, "-yanit"); }
     }
 
-    public static bool Ver(string[] args) => Isaretle(args, "");
-
-    static bool Isaretle(string[] args, string ek)
+    public static bool Ver(string[] args)
     {
-        int i = Array.IndexOf(args, "--hazir");
-        if (i < 0 || i + 1 >= args.Length || !GuvenliDosya.HazirAdiGecerli(args[i + 1]) || !EventWaitHandle.TryOpenExisting(args[i + 1] + ek, out var olay))
-            return false;
+        if (OlayAdi(args) is not string ad || !EventWaitHandle.TryOpenExisting(ad, out var olay)) return false;
         using (olay) olay.Set();
         return true;
+    }
+
+    static bool Say(string[] args, string ek)
+    {
+        if (OlayAdi(args) is not string ad || !Semaphore.TryOpenExisting(ad + ek, out var sayac)) return false;
+        using (sayac) sayac.Release();
+        return true;
+    }
+
+    static string? OlayAdi(string[] args)
+    {
+        int i = Array.IndexOf(args, "--hazir");
+        return i >= 0 && i + 1 < args.Length && GuvenliDosya.HazirAdiGecerli(args[i + 1]) ? args[i + 1] : null;
     }
 }

@@ -17,8 +17,9 @@ https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe
 
 Program henüz dijital olarak imzalı değil, Windows bu yüzden uyarabilir. Önce
 dosyayı github.com/Kaan-Mert/AltigecitLite adresinden indirdiğini ve özetinin o
-sayfadaki SHA256SUMS.txt ile eşleştiğini kontrol et. Eminsen "Ek bilgi > Yine de
-çalıştır", değilsen çalıştırma.
+sayfadaki SHA256SUMS.txt ile eşleştiğini kontrol et. Özeti PowerShell'de görmek için:
+  Get-FileHash .\AltigecitLite-*-win-x64.zip
+Eminsen "Ek bilgi > Yine de çalıştır", değilsen çalıştırma.
 
 KULLANIM
 
@@ -29,8 +30,8 @@ KULLANIM
 - "Discord'u otomatik yakala": yeni açılan Discord'u gerekirse Lite'ın ayarıyla
   yeniden başlatır.
 - Alttaki "English / Türkçe" düğmesi dili değiştirir.
-- Güncellemek için Lite'ı kapat, yeni ZIP'i ayıklayıp aynı yolla kur. Ayarların
-  korunur.
+- Güncellemek için Lite'ı kapat, yeni ZIP'i ayıkla, EXE'yi açıp "Güncelle"ye bas.
+  Ayarların korunur.
 
 SORUN OLURSA
 
@@ -38,6 +39,7 @@ SORUN OLURSA
 - "Ayrıntılar > Hatalar" nedeni yazar. "Bağlantı yardımı" adım adım yol gösterir.
 - Yardım isterken "Ayrıntılar > Tanılama > Panoya kopyala" ile aldığın özeti
   önce oku. İçinde adın, klasör yolların ve eklediğin siteler bulunmaz.
+- Sorunu buraya yaz: github.com/Kaan-Mert/AltigecitLite/issues
 - İş ya da okul ağında ağ yöneticine danış.
 
 KALDIRMAK
@@ -45,6 +47,9 @@ KALDIRMAK
 Ayarlar > Uygulamalar > Yüklü uygulamalar > Altıgeçit Lite > Kaldır. Site listeni
 değiştirdiysen önce %LOCALAPPDATA%\Programs\AltigecitLite klasöründeki
 siteler-lite.txt dosyasını yedekle.
+
+Kurmadan çalıştırdıysan Lite'ı çarpıyla kapat ve ayıkladığın klasörü sil. Ayarları da
+silmek istersen %LOCALAPPDATA%\AltigecitLite klasörünü kaldır.
 
 Altıgeçit Lite bağımsız bir projedir. Discord Inc. ile bağlantısı yoktur.
 
@@ -62,14 +67,23 @@ Built for Windows 11 (64-bit). If Windows asks for .NET, install the .NET 10 Des
 Runtime x64: https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe
 The app is not digitally signed yet, so Windows may warn you. First check that you
 downloaded it from github.com/Kaan-Mert/AltigecitLite and that its hash matches
-SHA256SUMS.txt on that page. If you are sure, choose "More info > Run anyway". If
-not, do not run it.
+SHA256SUMS.txt on that page. To see the hash in PowerShell:
+  Get-FileHash .\AltigecitLite-*-win-x64.zip
+If you are sure, choose "More info > Run anyway". If not, do not run it.
 
 Minimize to keep Lite running. Closing it restores your previous Windows proxy
 setting. If Discord is stuck on its update screen, press "Open Discord".
 "Details > Errors" shows why something did not open. The "English / Türkçe"
-button switches the language. To uninstall, use Settings > Apps > Installed apps.
+button switches the language. Still stuck? Copy the summary from "Details >
+Diagnostics > Copy to clipboard", read it first, then write to
+github.com/Kaan-Mert/AltigecitLite/issues
+
+To update, close Lite, extract the new ZIP, open the EXE and press "Update". Your
+settings are kept. On a work or school network, ask your administrator first.
+
+To uninstall, use Settings > Apps > Installed apps.
 If you edited the list, back up siteler-lite.txt from
-%LOCALAPPDATA%\Programs\AltigecitLite first.
+%LOCALAPPDATA%\Programs\AltigecitLite first. If you ran it without installing, close
+Lite and delete the extracted folder. Settings are in %LOCALAPPDATA%\AltigecitLite.
 
 Altıgeçit Lite is an independent project, not affiliated with Discord Inc.

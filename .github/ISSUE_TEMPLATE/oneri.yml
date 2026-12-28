@@ -1,17 +1,17 @@
-name: İyileştirme önerisi
-description: Lite kullanırken karşılaştığın bir güçlüğü anlat.
+name: İyileştirme önerisi / Suggestion
+description: Lite kullanırken karşılaştığın bir güçlüğü anlat. Tell us what could be easier.
 body:
   - type: textarea
     id: ihtiyac
     attributes:
-      label: Hangi işi yapmak zor?
-      description: Kişisel bilgi ve gerçek bağlantı kayıtlarını ekleme.
+      label: Hangi işi yapmak zor? / What is hard to do?
+      description: Kişisel bilgi ve gerçek bağlantı kayıtlarını ekleme. Do not include personal data or real connection logs.
     validations:
       required: true
   - type: textarea
     id: sonuc
     attributes:
-      label: İyi bir çözümü nasıl anlarsın?
-      description: Mümkünse kullanıcı açısından bir başarı ölçütü ver.
+      label: İyi bir çözümü nasıl anlarsın? / What would a good solution look like?
+      description: Mümkünse kullanıcı açısından bir başarı ölçütü ver. If possible, describe it from the user's side.
     validations:
       required: true

@@ -551,3 +551,55 @@ arayuz	Arayüz: bekleyen yeniden başlatma Windows'un kapanmasını engellemez
 discord 8	Discord: Lite kapanırken yeniden açılan Discord proxy ayarı olmadan açılıyor
 discord 8	Discord: kullanıcının kapattığı Discord otomatik yolda geri açılmıyor
 discord 8	Discord: kapanmayan Discord için yeniden denenecek denmiyor
+kurulum	Kurulum: geri dönüş (1.7.7): beklerken değişen dosyaya dokunulmuyor (güncelleme, exe)
+kurulum	Kurulum: geri dönüş (1.7.7): beklerken değişen dosyaya dokunulmuyor (güncelleme, liste)
+kurulum	Kurulum: geri dönüş (1.7.7): beklerken değişen dosyaya dokunulmuyor (güncelleme, kisayol)
+kurulum	Kurulum: geri dönüş (1.7.7): beklerken değişen dosyaya dokunulmuyor (ilk kurulum, exe)
+kurulum	Kurulum: geri dönüş (1.7.7): beklerken değişen dosyaya dokunulmuyor (ilk kurulum, liste)
+kurulum	Kurulum: geri dönüş (1.7.7): beklerken değişen dosyaya dokunulmuyor (ilk kurulum, kisayol)
+kurulum	Kurulum: onay: eski sürüm yeni sinyal türünü hatasız yok sayar
+kurulum	Kurulum: onay: hızla yanıtlanan ilk pencere ikincisinin sinyalini yutmuyor
+arayuz	Arayüz: hata penceresi açıkken kapatılan Lite beklemeden kapanır
+discord 8	Discord: Lite kapanırken henüz kapatılmamış Discord'a dokunulmuyor
+discord 8	Discord: kapatma sırasında görünüp kapanan süreç Discord'u kapalı bırakmıyor
+discord 8	Discord: deneme sınırı dolunca da kullanıcının kapattığı Discord geri açılmıyor
+kurulum kurallar	Kurulum: kural (güncelleme): başka program dosyayı değiştirirse
+kurulum kurallar	Kurulum: kural (güncelleme): başka program dosyayı silerse
+kurulum kurallar	Kurulum: kural (güncelleme): dosya kısa süre kilitliyse
+kurulum kurallar	Kurulum: kural (güncelleme): başka program başlangıç kaydını değiştirirse
+kurulum kurallar	Kurulum: kural (güncelleme): dosya kilitliyken değiştirilirse
+kurulum kurallar	Kurulum: kural (ilk kurulum): başka program dosyayı değiştirirse
+kurulum kurallar	Kurulum: kural (ilk kurulum): başka program dosyayı silerse
+kurulum kurallar	Kurulum: kural (ilk kurulum): dosya kısa süre kilitliyse
+kurulum kurallar	Kurulum: kural (ilk kurulum): başka program başlangıç kaydını değiştirirse
+kurulum kurallar	Kurulum: kural (ilk kurulum): dosya kilitliyken değiştirilirse
+kurulum kurallar	Kurulum: kural (kaldırma): hiçbir adımda tanınmayan dosya silinmiyor, yarıda kalan kaldırma yeniden denenebiliyor
+discord 9	Discord: kural (otomatik): süreçler kendiliğinden kapanırsa
+discord 9	Discord: kural (otomatik): kısa ömürlü süreçler doğarsa
+discord 9	Discord: kural (otomatik): başka bir Discord açılırsa
+discord 9	Discord: kural (otomatik): yakalama kapatılırsa
+discord 9	Discord: gerçek Discord'a dokunulmadı (bölüm 9)
+discord 9	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 9)
+discord 10	Discord: kural (otomatik): Lite kapanırsa
+discord 10	Discord: kural (otomatik): güncelleme başlarsa
+discord 10	Discord: kural (otomatik): süre dolarsa
+discord 10	Discord: kural (otomatik): UDP görünürse
+discord 10	Discord: kural (otomatik): yetki okunamazsa
+discord 10	Discord: gerçek Discord'a dokunulmadı (bölüm 10)
+discord 10	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 10)
+discord 11	Discord: kural (elle): süreçler kendiliğinden kapanırsa
+discord 11	Discord: kural (elle): kısa ömürlü süreçler doğarsa
+discord 11	Discord: kural (elle): başka bir Discord açılırsa
+discord 11	Discord: kural (elle): yakalama kapatılırsa
+discord 11	Discord: gerçek Discord'a dokunulmadı (bölüm 11)
+discord 11	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 11)
+discord 12	Discord: kural (elle): Lite kapanırsa
+discord 12	Discord: kural (elle): güncelleme başlarsa
+discord 12	Discord: kural (elle): süre dolarsa
+discord 12	Discord: kural (elle): UDP görünürse
+discord 12	Discord: kural (elle): yetki okunamazsa
+discord 12	Discord: gerçek Discord'a dokunulmadı (bölüm 12)
+discord 12	Discord: gerçek Discord güncelleyicisinin kaydına bakılmadı (bölüm 12)
+proxy-ayari kurallar 0	proxy ayarı: kural (ayar yokken): her sıradan sonra kullanıcının son ayarı geri geliyor
+proxy-ayari kurallar 1	proxy ayarı: kural (PAC açıkken): her sıradan sonra kullanıcının son ayarı geri geliyor
+proxy-ayari kurallar 2	proxy ayarı: kural (PAC kapalıyken): her sıradan sonra kullanıcının son ayarı geri geliyor

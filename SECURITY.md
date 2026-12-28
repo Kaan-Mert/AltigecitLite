@@ -27,7 +27,7 @@ Sıradan bir hata için herkese açık kayda yalnızca sürümü, hata türünü
 
 ## Paket doğrulama
 
-EXE dijital olarak imzalanmamıştır. ZIP içinde bulunan özet tek başına yayıncı kimliğini kanıtlamaz. Güvenlik yazılımını açık tut.
+EXE dijital olarak imzalanmamıştır. Sürüm sayfasındaki özet, dosyanın yolda bozulmadığını gösterir ama tek başına yayıncı kimliğini kanıtlamaz. Güvenlik yazılımını açık tut.
 
 Etiketli bir yayın için GitHub derleme kaydı varsa [yayın kılavuzundaki](docs/YAYIN.md) komutla ZIP dosyasının hangi depoda ve iş akışında üretildiğini kontrol et. Windows imzası ve derleme kaydı farklı kontrollerdir.
 
@@ -38,3 +38,13 @@ Get-FileHash -Algorithm SHA256 .\AltigecitLite-*-win-x64.zip
 ```
 
 Çıkan değer, `SHA256SUMS.txt` içindeki aynı adlı satırla aynı olmalı. Büyük ve küçük harf farkı önemsizdir. Değer farklıysa ZIP dosyasını açma. EXE’nin özeti `SURUM.txt` içindedir.
+
+### Verify your download
+
+The app is not digitally signed. Download `SHA256SUMS.txt` from the same release page, open PowerShell in that folder and run:
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\AltigecitLite-*-win-x64.zip
+```
+
+The value must match the line with the same file name in `SHA256SUMS.txt`. Upper and lower case do not matter. If it differs, do not open the ZIP.

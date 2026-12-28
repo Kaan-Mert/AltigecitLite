@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Güvenlik açığı bildir
+  - name: Güvenlik açığı bildir / Report a vulnerability
     url: https://github.com/Kaan-Mert/AltigecitLite/security/advisories/new
-    about: Güvenlik açıklarını herkese açık kayda yazma, buradan özel olarak ilet.
+    about: Güvenlik açıklarını herkese açık kayda yazma, buradan özel olarak ilet. Please report security issues privately.

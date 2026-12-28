@@ -69,9 +69,80 @@ static class Test
         throw new Exception("işlem durmadı");
     }
 
-    static int Main()
+    // 1.7.7: tek tek durumlar yerine kural. Lite'ın açılıp kapanması, çökmesi, Windows hataları, başka bir programın değişikliği ve
+    // kaldırma her sırayla üç adım boyunca denenir. Sonunda Lite bir kez olağan açılıp kapanınca Windows'taki ayar, kullanıcının
+    // (ya da başka programın) son istediği olmalı; Lite'ın adresi ve kurtarma dosyası kalmamalı.
+    static void Kurallar(int parca)
+    {
+        string[] isler = ["aç", "aç-okuma hatası", "aç-yazma hatası", "açarken ölür", "izin verilmez", "kapat", "kapat-okuma hatası", "kapat-yazma hatası", "çöker",
+            "başkası PAC koyar", "başkası siler", "kaldır", "kaldır-okuma hatası", "kaldır-yazma hatası"];
+        var ihlaller = new List<string>();
+        int sira = 0;
+        var (ad0, ilk) = new (string, (int Bayrak, string? Adres))[] { ("ayar yokken", (Kapali, null)), ("PAC açıkken", (Acik, Okul)), ("PAC kapalıyken", (Kapali, Okul)) }[parca];
+        for (int n = 0; n < isler.Length * isler.Length * isler.Length; n++)
+            if (Dene([n / isler.Length / isler.Length, n / isler.Length % isler.Length, n % isler.Length])) sira++; // değilse olamayacak sıra (ör. açık değilken kapatmak)
+        bool ok = ihlaller.Count == 0 && sira > 500;
+        if (!ok) kalan++;
+        Console.WriteLine($"{(ok ? "GEÇTİ " : "KALDI ")} proxy ayarı: kural ({ad0}): her sıradan sonra kullanıcının son ayarı geri geliyor\t{sira} sıra, {ihlaller.Count} ihlal: {string.Join(" ;; ", ihlaller.Take(12))}");
+
+        bool Dene(int[] yol)
+        {
+            Kayit.Klasor = Path.Combine(Path.GetTempPath(), "altigecit-kural-" + Environment.ProcessId);
+            if (Directory.Exists(Kayit.Klasor)) Directory.Delete(Kayit.Klasor, recursive: true);
+            Directory.CreateDirectory(Kayit.Klasor);
+            ZorlaKapat();
+            (WinInet.Bayrak, WinInet.Adres, WinInet.YazarkenOl, WinInet.OkumaHatasi, WinInet.YazmaHatasi) = (ilk.Bayrak, ilk.Adres, false, false, false);
+            var istenen = ilk;
+            bool acik = false;
+            var yapilan = new List<string>();
+            void Ihlal(string ne) => ihlaller.Add($"[{ilk.Bayrak} {ilk.Adres}] {string.Join(" > ", yapilan)}: {ne} (Windows: {WinInet.Bayrak} [{WinInet.Adres}], beklenen {istenen.Bayrak} [{istenen.Adres}])");
+            void Ayni(string ne) { if ((WinInet.Bayrak, WinInet.Adres) != istenen) Ihlal(ne); }
+            foreach (int no in yol)
+            {
+                string ad = isler[no];
+                if (no <= 4 == acik && no <= 8 || no >= 11 && acik) return false;
+                yapilan.Add(ad);
+                (WinInet.OkumaHatasi, WinInet.YazmaHatasi, WinInet.YazarkenOl) = (ad.Contains("okuma"), ad.Contains("yazma"), ad == "açarken ölür");
+                try
+                {
+                    switch (no)
+                    {
+                        case <= 4: acik = SistemProxy.Ayarla(P8881, () => no != 4); break;
+                        case 5 or 6 or 7:
+                            bool olmali = no == 5 || no == 7 && WinInet.Adres != P8881; // başkası değiştirdiyse yazılacak bir şey yok
+                            if (SistemProxy.KapanistaGeriAl() != olmali) Ihlal("kapanış sonucu yanlış");
+                            acik = false;
+                            break;
+                        case 8: acik = false; break;
+                        case 9: (WinInet.Bayrak, WinInet.Adres) = istenen = (Acik, Baska); break;
+                        case 10: (WinInet.Bayrak, WinInet.Adres) = istenen = (Kapali, null); break;
+                        default:
+                            SistemProxy.ArtigiTemizle();
+                            Kayit.KaldirmadaTemizle(); // kaldırıcı ancak hata yoksa buraya gelir
+                            Ayni("kaldırma eski ayarı bırakmadı");
+                            break;
+                    }
+                }
+                catch (Exception e) when (e is System.ComponentModel.Win32Exception or OperationCanceledException) { if (no < 11) acik = false; }
+                (WinInet.OkumaHatasi, WinInet.YazmaHatasi, WinInet.YazarkenOl) = (false, false, false);
+                if (!acik) ZorlaKapat(); // süreç bitti: bellektekiler gider
+                if (no == 5) Ayni("olağan kapanış eski ayarı bırakmadı");
+                if (acik && no <= 4 && WinInet.Adres != P8881) Ihlal("açıldı ama Windows Lite'ı kullanmıyor");
+            }
+            if (!acik) Onayla(P8881);
+            SistemProxy.GeriAl();
+            yapilan.Add("olağan aç kapat");
+            Ayni("ayar geri gelmedi");
+            if (File.Exists(Dosya)) Ihlal("kurtarma dosyası kaldı");
+            Directory.Delete(Kayit.Klasor, recursive: true);
+            return true;
+        }
+    }
+
+    static int Main(string[] args)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args is ["kurallar", var parca]) { Kurallar(int.Parse(parca)); return kalan == 0 ? 0 : 1; } // ayrı takımlar: aynı anda çalışır
 
         foreach (bool okuma in new[] { true, false })
             Senaryo($"kapanışta {(okuma ? "okuma" : "yazma")} hatası yedeği korur ve sonraki açılış kurtarır", Acik, Okul, () =>

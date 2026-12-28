@@ -6,7 +6,7 @@
 
 [English](README.en.md)
 
-HTTPS bağlantısının ilk mesajında gidilen sitenin adı açık yazar. Bazı ağlar derin paket incelemesiyle (DPI) bu ada bakıp bağlantıyı keser. Altıgeçit Lite, seçtiğin siteler için bu ilk mesajı bölerek gönderen küçük bir Windows uygulamasıdır. Şifreyi çözmez; sertifika, sürücü ya da yönetici izni istemez.
+HTTPS bağlantılarında gidilen sitenin adı, ECH kullanılmıyorsa ilk mesajda açık yazar. Bazı ağlar derin paket incelemesiyle (DPI) bu ada bakıp bağlantıyı keser. Altıgeçit Lite, seçtiğin siteler için bu ilk mesajı bölerek gönderen küçük bir Windows uygulamasıdır. Şifreyi çözmez; sertifika, sürücü ya da yönetici izni istemez.
 
 <p align="center">
   <a href="https://github.com/Kaan-Mert/AltigecitLite/releases/latest"><img src="docs/indir.svg" width="340" alt="Altıgeçit Lite'ı indir. Windows 11, 64 bit, ZIP"></a>
@@ -20,7 +20,7 @@ HTTPS bağlantısının ilk mesajında gidilen sitenin adı açık yazar. Bazı 
 
 Windows 11 (64 bit) için hazırlandı ve orada denendi.
 
-1. Yukarıdaki **İndir** düğmesine bas. Açılan sayfanın altındaki **Assets** listesinde adı `win-x64.zip` ile biten dosyaya tıkla.
+1. Yukarıdaki **İndir** düğmesine bas. Açılan sayfanın başındaki indirme bağlantısına ya da alttaki **Assets** listesinde adı `win-x64.zip` ile biten dosyaya tıkla.
 2. ZIP’e sağ tıkla, **Tümünü ayıkla**’yı seç. Çıkan klasörde `AltigecitLite.exe` dosyasını aç ve **Kur**’a bas.
 3. Discord’u ya da tarayıcını her zamanki gibi aç.
 
@@ -37,10 +37,10 @@ Yeşil **Code** düğmesindeki “Download ZIP” programı değil, kaynak kodun
 ## Kullanım
 
 - **Küçült:** Lite saatin yanında çalışmaya devam eder. **Çarpı:** Lite kapanır ve Windows’un önceki proxy ayarı geri gelir.
-- **Site listesini düzenle:** Her satıra bir alan adı yaz (`ornek.com`), kaydet, Lite’ı kapatıp aç. Alt alan adları dahildir. Tek başına `*` bütün siteleri kapsar.
+- **Site listesini düzenle:** Her satıra bir alan adı yaz (`ornek.com`), kaydet, Lite’ı kapatıp aç. Alt alan adları dahildir. Tek başına `*` tüm uygun alan adlarını kapsar.
 - **Discord’u otomatik yakala:** Yeni açılan Discord’u gerekirse kendi ayarıyla yeniden başlatır. Yalnızca tarayıcı kullanıyorsan kapatabilirsin.
 - **Güneş ve hilal:** Gündüz ve gece görünümü arasında geçer. **English / Türkçe** düğmesi dili değiştirir.
-- **Bir şey açılmazsa:** **Ayrıntılar → Hatalar** nedeni yazar. **Bağlantı yardımı** adım adım yol gösterir.
+- **Bir şey açılmazsa:** **Ayrıntılar → Hatalar** nedeni yazar. **Bağlantı yardımı** adım adım yol gösterir. Çözülmezse [buradan yaz](https://github.com/Kaan-Mert/AltigecitLite/issues).
 
 <details>
 <summary>Güncelleme ve kaldırma</summary>
@@ -62,14 +62,14 @@ flowchart LR
     L -->|İlk mesaj bölünür| S[Hedef sunucu]
 ```
 
-- **TLS katmanında çalışır.** İlk mesaj TLS kaydı veya TCP paketi düzeyinde bölünür. Dört yöntem sırayla denenir, işe yarayan hatırlanır. Adresler şifreli DNS ile çözülür.
+- **TLS katmanında çalışır.** İlk mesaj TLS kaydı veya TCP paketi düzeyinde bölünür. Dört yöntem sırayla denenir, işe yarayan hatırlanır. Listedeki sitelerin adresi şifreli DNS ile çözülür.
 - **Ayarını geri verir.** Önceki proxy ayarı Windows DPAPI ile korunur. Lite zorla kapanırsa sonraki açılışta önceki ayarı kurtarmayı dener.
 - **Kurulum geri dönebilir.** Yeni sürüm açılırken çökerse dosyaları, kısayolları ve kayıtları önceki hâline döndürmeyi dener. Dönemeyen bir şey kalırsa söyler.
 - **Görüşmeyi kesmemeye çalışır.** Discord’da görüşme belirtisi (açık UDP bağlantısı) görürse otomatik olarak yeniden başlatmaz.
 - **500’den fazla otomatik kontrol.** Yerel TLS sunucuları, sahte kayıt defteri, geçici süreçler ve ayrı bir Windows masaüstü kullanır.
-- **Dış paket kullanmaz.** Tek EXE 1 MB’ın altında kalır ve sınır her derlemede denetlenir.
+- **Dış paket kullanmaz.** Tek EXE, .NET çalışma zamanı hariç 1 MB’ın altında kalır ve sınır her derlemede denetlenir.
 
-**Sınırları:** VPN değildir, IP adresini gizlemez. Discord’un sesi Lite’tan geçmez. Sonuç ağına bağlıdır. Yönetici olarak çalışan Discord ve yeni Phoenix istemcisiyle henüz denenmedi. Ayrıntılar [teknik belgede](docs/TEKNIK.md).
+**Sınırları:** VPN değildir, IP adresini gizlemez. Discord’un sesi Lite’tan geçmez. Sonuç ağına bağlıdır. Yönetici olarak çalışan Discord, yeni Phoenix istemcisi, farklı internet sağlayıcıları ve .NET kurulu olmayan temiz bir bilgisayarla henüz denenmedi. Ayrıntılar [teknik belgede](docs/TEKNIK.md).
 
 ## Geliştirme
 

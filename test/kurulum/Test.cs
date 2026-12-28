@@ -6,6 +6,7 @@
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
 sealed class SahteDefter : IKayitDefteri
@@ -139,7 +140,10 @@ static class Test
 
         public void Dispose()
         {
-            try { Directory.Delete(Yol, recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            // Virüs tarayıcısı yeni dosyaları kısa süre tutabiliyor: klasör geride kalmasın.
+            for (int i = 0; i < 40 && Directory.Exists(Yol); i++)
+                try { Directory.Delete(Yol, recursive: true); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(50); }
         }
     }
 
@@ -177,9 +181,10 @@ static class Test
         });
     };
 
-    static int Main()
+    static int Main(string[] args)
     {
         Console.OutputEncoding = Encoding.UTF8;
+        if (args is ["kurallar"]) { KurulumKurallari(); KaldirmaKurallari(); return kalan == 0 ? 0 : 1; } // ayrı takım: öbürleriyle aynı anda çalışır
         try
         {
             LiteAyrimi();
@@ -349,6 +354,15 @@ static class Test
         }
     }
 
+    // Başka bir program: 300 ms sonra dosyayı değiştirir. Kurulum o an dosyayı okuyorsa kısa aralıklarla yeniden dener.
+    static Task BaskasiYaz(string yol) => Task.Run(async () =>
+    {
+        await Task.Delay(300);
+        for (int i = 0; ; i++)
+            try { using var f = new FileStream(yol, FileMode.Create, FileAccess.Write, FileShare.ReadWrite); f.Write("baskasinin"u8); return; }
+            catch (IOException) when (i < 50) { await Task.Delay(5); }
+    });
+
     // 1.5.4: başka bir program (virüs tarayıcısı) EXE'yi kısa süre açık tutuyor.
     static void KisaKilit()
     {
@@ -376,18 +390,33 @@ static class Test
             {
                 if (a != adim || degistiren != null) return;
                 Tut(hedef, 900, FileShare.ReadWrite);
-                degistiren = Task.Run(async () =>
-                {
-                    await Task.Delay(400);
-                    using var f = new FileStream(hedef, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
-                    f.Write("baskasinin"u8);
-                });
+                degistiren = BaskasiYaz(hedef);
             };
             var s = k.Kur();
             degistiren!.Wait();
             Kontrol($"kurulum (1.7.6): beklerken değişen dosyanın üzerine yazılmıyor ({adim})", s.Durum != KurulumIslemi.KurulumDurumu.Kuruldu
                 && File.ReadAllText(hedef) == "baskasinin", $"({s.Durum}, {s.Hata})");
         }
+        // 1.7.7: geri dönüş de beklerken değişen dosyayı silmemeli ve üzerine yazmamalı.
+        foreach (bool ilkKurulum in new[] { false, true })
+            foreach (string oge in new[] { "exe", "liste", "kisayol" })
+            {
+                using var k = ilkKurulum ? new Kok() : new Kok().Guncellemeye();
+                string hedef = oge == "liste" ? k.O.Liste : oge == "exe" ? k.O.Exe : k.O.Kisayollar[0];
+                if (!ilkKurulum) File.WriteAllText(k.O.Kisayollar[0], "kisayol:C:\\Baska\\Program.exe"); // geri konacak bir fark olsun
+                var s = k.Kur();
+                Task? degistiren = null;
+                k.Adim = a =>
+                {
+                    if (a != "geri:" + oge || degistiren != null) return;
+                    Tut(hedef, 900, FileShare.ReadWrite);
+                    degistiren = BaskasiYaz(hedef);
+                };
+                var d = KurulumIslemi.GeriAl(k.O, s.Onceki!);
+                degistiren!.Wait();
+                Kontrol($"geri dönüş (1.7.7): beklerken değişen dosyaya dokunulmuyor ({(ilkKurulum ? "ilk kurulum" : "güncelleme")}, {oge})",
+                    File.Exists(hedef) && File.ReadAllText(hedef) == "baskasinin" && d.Count > 0, $"({string.Join("; ", d)})");
+            }
         // 1.7.5: aynı durum kısayollarda ve site listesinde kurulumu durduruyordu.
         using (var k = new Kok().Guncellemeye())
         {
@@ -529,33 +558,38 @@ static class Test
         // hazır sayılmamalı. 25 ms sınırını aşan bir kullanıcı yanıtı denenir.
         (olay, ad) = GuvenliDosya.HazirOlayi();
         using (olay)
-        using (var soru = new EventWaitHandle(false, EventResetMode.ManualReset, ad + "-soru"))
-        using (var yanit = new EventWaitHandle(false, EventResetMode.ManualReset, ad + "-yanit"))
+        using (var soru = new Semaphore(0, int.MaxValue, ad + "-soru"))
+        using (var yanit = new Semaphore(0, int.MaxValue, ad + "-yanit"))
         using (var surec = Process.GetCurrentProcess())
         {
             string[] args = ["--hazir", ad];
-            soru.Set();
+            static void Bosalt(Semaphore s) { while (s.WaitOne(0)) { } }
+            soru.Release();
             bool sinir = GuvenliDosya.HazirBekle(surec, olay, TimeSpan.Zero, soru, yanit, TimeSpan.FromMilliseconds(20))
                 == GuvenliDosya.HazirSonucu.OnayBekliyor;
             Kontrol("onay: yanıtsız soru sınırlı beklenir ve hazır sayılmaz", sinir && !olay.WaitOne(0) && !yanit.WaitOne(0));
-            soru.Reset();
+            Bosalt(soru);
             var sonuc = Task.Run(() => HazirSinyali.OnayBekle(args, () => { Thread.Sleep(120); return true; })
                 && HazirSinyali.Ver(args));
             bool soruldu = soru.WaitOne(3000);
+            soru.Release(); // yalnızca bakıldı, HazirBekle de görsün
             var bekle = GuvenliDosya.HazirBekle(surec, olay, TimeSpan.FromMilliseconds(25), soru, yanit);
             Kontrol("onay: kullanıcı yanıtı açılış süresini tüketmez", soruldu && sonuc.Result
                 && bekle == GuvenliDosya.HazirSonucu.Hazir);
             olay.Reset();
-            yanit.Reset();
-            soru.Reset();
+            Bosalt(yanit);
+            Bosalt(soru);
             bool red = !HazirSinyali.OnayBekle(args, () => false);
-            Kontrol("onay: ret hazır sayılmaz ve süre yeniden işler", red && soru.WaitOne(0) && yanit.WaitOne(0)
-                && GuvenliDosya.HazirBekle(surec, olay, TimeSpan.FromMilliseconds(25), soru, yanit) == GuvenliDosya.HazirSonucu.Gecikti);
+            Kontrol("onay: ret hazır sayılmaz ve süre yeniden işler", red
+                && GuvenliDosya.HazirBekle(surec, olay, TimeSpan.FromMilliseconds(25), soru, yanit) == GuvenliDosya.HazirSonucu.Gecikti
+                && !soru.WaitOne(0) && !yanit.WaitOne(0)); // ikisi de görülüp tüketildi
+            // Geri dönüşte açılan 1.7.6 ve öncesi bu adları olay sanır: hata vermeden yalnızca sinyalsiz devam etmeli.
+            Kontrol("onay: eski sürüm yeni sinyal türünü hatasız yok sayar", !EventWaitHandle.TryOpenExisting(ad + "-soru", out _));
             foreach (int kod in new[] { 1, GuvenliDosya.BaslatilamadiKodu })
             {
-                soru.Reset();
-                yanit.Reset();
-                using var cocuk = PowerShell($"$ErrorActionPreference = 'Stop'; if (-not [System.Threading.EventWaitHandle]::OpenExisting('{ad}-soru').Set()) {{ exit 9 }}; exit {kod}");
+                Bosalt(soru);
+                Bosalt(yanit);
+                using var cocuk = PowerShell($"$ErrorActionPreference = 'Stop'; [void][System.Threading.Semaphore]::OpenExisting('{ad}-soru').Release(); exit {kod}");
                 var gercek = GuvenliDosya.HazirBekle(cocuk, olay, TimeSpan.FromSeconds(15), soru, yanit, TimeSpan.FromSeconds(5));
                 Kontrol($"onay: yanıt sinyali gelmeden alt süreç çıkarsa kod {kod} tanınır", !yanit.WaitOne(0)
                     && gercek == (kod == 1 ? GuvenliDosya.HazirSonucu.Coktu : GuvenliDosya.HazirSonucu.Baslatilamadi));
@@ -564,8 +598,8 @@ static class Test
         // 1.7.6: onaydan sonra bir hata penceresi daha çıkabilir. İkincisi okunurken de süre işlememeli.
         (olay, ad) = GuvenliDosya.HazirOlayi();
         using (olay)
-        using (var soru = new EventWaitHandle(false, EventResetMode.ManualReset, ad + "-soru"))
-        using (var yanit = new EventWaitHandle(false, EventResetMode.ManualReset, ad + "-yanit"))
+        using (var soru = new Semaphore(0, int.MaxValue, ad + "-soru"))
+        using (var yanit = new Semaphore(0, int.MaxValue, ad + "-yanit"))
         using (var surec = Process.GetCurrentProcess())
         {
             string[] args = ["--hazir", ad];
@@ -579,7 +613,155 @@ static class Test
             iki.Wait();
             Kontrol("onay: ikinci pencere de açılış süresini tüketmez", s == GuvenliDosya.HazirSonucu.Hazir, $"({s})");
         }
+        // 1.7.7: art arda gelen sinyaller birleşip kaybolmamalı. İlk pencere, kurulum daha bakmadan yanıtlanmış; ikincisi okunuyor.
+        (olay, ad) = GuvenliDosya.HazirOlayi();
+        using (olay)
+        using (var soru = new Semaphore(0, int.MaxValue, ad + "-soru"))
+        using (var yanit = new Semaphore(0, int.MaxValue, ad + "-yanit"))
+        using (var surec = Process.GetCurrentProcess())
+        {
+            string[] args = ["--hazir", ad];
+            HazirSinyali.OnayBekle(args, () => true);
+            using var acildi = new ManualResetEventSlim();
+            var ikinci = Task.Run(() =>
+            {
+                HazirSinyali.OnayBekle(args, () => { acildi.Set(); Thread.Sleep(2500); return false; });
+                HazirSinyali.Ver(args);
+            });
+            acildi.Wait();
+            var s = GuvenliDosya.HazirBekle(surec, olay, TimeSpan.FromSeconds(1.2), soru, yanit);
+            ikinci.Wait();
+            Kontrol("onay: hızla yanıtlanan ilk pencere ikincisinin sinyalini yutmuyor", s == GuvenliDosya.HazirSonucu.Hazir, $"({s})");
+        }
         Kontrol("hazır sinyali: geçersiz ad işaretlenmiyor", !HazirSinyali.Ver(["--hazir", @"Global\baska"]) && !HazirSinyali.Ver(["--hazir"]));
+    }
+
+    // 1.7.7: tek tek durumlar yerine kurallar. Kurulumun her adımında, her dosyada her aksilik çıkarılır; kurulum hem sonuna kadar
+    // gider hem son adımda kesilip geri alınır. Sonunda hep aynı sorular sorulur: başkasının yazdığı duruyor mu, dokunulmayan
+    // dosyalar ve kayıtlar olması gerektiği gibi mi, geçici dosya kaldı mı, söylenen sonuç doğru mu?
+    static void KurulumKurallari()
+    {
+        string[] adimlar = ["klasor", "exe", "liste", "kisayol1", "kisayol2", "kayit", "kayit-ara", "baslangic", "geri:exe", "geri:liste", "geri:kisayol", "geri:defter", "geri:klasor"];
+        string[] aksilikler = ["başka program dosyayı değiştirirse", "başka program dosyayı silerse", "dosya kısa süre kilitliyse", "başka program başlangıç kaydını değiştirirse", "dosya kilitliyken değiştirilirse"];
+        var isler = from ilk in new[] { false, true } from no in Enumerable.Range(0, 5) from adim in adimlar from oge in Enumerable.Range(0, no == 3 ? 1 : 4)
+                    from kes in new[] { false, true } where kes || !adim.StartsWith("geri:") select (ilk, no, adim, oge, kes);
+        var ihlaller = new System.Collections.Concurrent.ConcurrentBag<(bool Ilk, int No, string Ne)>();
+        var sayac = new System.Collections.Concurrent.ConcurrentDictionary<(bool, int), int>();
+        var tumu = isler.ToArray();
+        var kokler = tumu.Select(i => i.ilk ? new Kok() : new Kok().Guncellemeye()).ToArray(); // ayar klasörü ortak: sırayla kurulur
+        ThreadPool.SetMinThreads(64, 64); // çoğu beklemede geçiyor
+        Parallel.For(0, tumu.Length, new ParallelOptions { MaxDegreeOfParallelism = 40 }, n =>
+        {
+            var (ilk, no, adim, oge, kes) = tumu[n];
+            using var k = kokler[n];
+            string[] dosyalar = [k.O.Exe, k.O.Liste, .. k.O.Kisayollar];
+            if (!ilk) File.WriteAllText(k.O.Kisayollar[0], "kisayol:C:\\Baska\\Program.exe"); // geri konacak bir fark olsun
+            byte[]? Oku(string y) => File.Exists(y) ? File.ReadAllBytes(y) : null;
+            static bool Ayni(byte[]? a, byte[]? b) => a == null || b == null ? a == b : a.AsSpan().SequenceEqual(b);
+            var once = dosyalar.Select(Oku).ToArray();
+            string onceDefter = k.Defter.Dok();
+            string hedef = dosyalar[oge];
+            var baskaKayit = new KayitDegeri("baskasinin", RegistryValueKind.String);
+            bool oldu = false, kesildi = false, silindi = false;
+            FileStream? tutan = null;
+            Task? degistiren = null;
+            k.Adim = a =>
+            {
+                if (a == adim && !oldu)
+                {
+                    oldu = true;
+                    if (no == 0) { Directory.CreateDirectory(Path.GetDirectoryName(hedef)!); File.WriteAllText(hedef, "baskasinin"); }
+                    if (no == 1 && File.Exists(hedef)) { File.Delete(hedef); silindi = true; }
+                    if (no == 2 && File.Exists(hedef)) { var t = tutan = new FileStream(hedef, FileMode.Open, FileAccess.Read, FileShare.Read); _ = Task.Run(async () => { await Task.Delay(450); t.Dispose(); }); }
+                    if (no == 3) k.Defter.Yaz(Baslangic.Liste, Baslangic.Ad, baskaKayit);
+                    if (no == 4 && File.Exists(hedef)) { var t = new FileStream(hedef, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); degistiren = BaskasiYaz(hedef).ContinueWith(_ => { Thread.Sleep(250); t.Dispose(); }); }
+                }
+                if (kes && a == "baslangic") { kesildi = true; throw new IOException("yapay hata"); }
+            };
+            void Kural(bool dogru, string ne) { if (!dogru) ihlaller.Add((ilk, no, $"{adim}/{Path.GetFileName(hedef)}{(oge == 3 ? "2" : "")}{(kes ? "/kesilen" : "")}: {ne}")); }
+            KurulumIslemi.KurulumSonucu? s = null;
+            try { s = k.Kur(); } catch (Exception e) { Kural(false, $"çöktü {e.GetType().Name}: {e.Message}"); }
+            tutan?.Dispose();
+            degistiren?.Wait();
+            if (s == null) return;
+            if (oldu) sayac.AddOrUpdate((ilk, no), 1, (_, x) => x + 1);
+            string sonuc = $"[{s.Durum}: {s.Hata} {string.Join("; ", s.Donulemeyen)}]";
+            bool kuruldu = s.Durum == KurulumIslemi.KurulumDurumu.Kuruldu;
+            Kural(!(kesildi && kuruldu), "kesildiği hâlde kuruldu dedi " + sonuc);
+            Kural(kuruldu || s.Hata != null, "neden yazılmadı " + sonuc);
+            Kural(s.Durum != KurulumIslemi.KurulumDurumu.GeriDonulemedi || s.Donulemeyen.Count > 0, "ne kaldığı yazılmadı " + sonuc);
+            if (no == 2) Kural(s.Durum == (kes ? KurulumIslemi.KurulumDurumu.GeriDonuldu : KurulumIslemi.KurulumDurumu.Kuruldu), "kısa kilit işi bozdu " + sonuc);
+            for (int d = 0; d < 4; d++)
+            {
+                var simdi = Oku(dosyalar[d]);
+                if (d == oge && (oldu && no == 0 || degistiren != null)) { Kural(simdi != null && Encoding.UTF8.GetString(simdi) == "baskasinin", "başkasının yazdığı kayboldu " + sonuc); continue; }
+                if (d == oge && silindi && simdi == null) continue; // başkası sildi, geri konmaması hata değil
+                if (!kuruldu) Kural(Ayni(simdi, once[d]) || s.Donulemeyen.Count > 0 && d == oge, $"{Path.GetFileName(dosyalar[d])} öncesine dönmedi, söylenmedi " + sonuc);
+                else if (d == 0) Kural(Ayni(simdi, Yeni), "kuruldu dedi ama EXE yeni değil " + sonuc);
+                else Kural(simdi != null, $"kuruldu dedi ama {Path.GetFileName(dosyalar[d])} yok " + sonuc);
+            }
+            var run = k.Defter.Oku(Baslangic.Liste, Baslangic.Ad);
+            if (no == 3 && oldu) Kural(KayitDegeri.Ayni(run, baskaKayit), "başkasının başlangıç kaydı kayboldu " + sonuc);
+            else if (!kuruldu) Kural(k.Defter.Dok() == onceDefter, "kayıt defteri öncesine dönmedi " + sonuc);
+            else Kural(k.Defter.Oku(KurulumIslemi.KaldirmaKaydi, "DisplayVersion")?.Deger as string == "1.5.2" && Baslangic.AcikMi(k.O.Exe, k.Defter), "kuruldu dedi ama kayıtlar eksik " + sonuc);
+            var artik = Directory.GetFiles(k.Yol, "*", SearchOption.AllDirectories).Where(y => y.EndsWith(".tmp") || y.EndsWith(".yeni") || Regex.IsMatch(Path.GetFileName(y), @"\.[0-9a-f]{32}\.")).ToList();
+            Kural(artik.Count == 0, "geçici dosya kaldı: " + string.Join(", ", artik.Select(Path.GetFileName)));
+        });
+        foreach (bool ilk in new[] { false, true })
+            for (int no = 0; no < 5; no++)
+            {
+                var v = ihlaller.Where(i => i.Ilk == ilk && i.No == no).Select(i => i.Ne).Order(StringComparer.Ordinal).ToList();
+                int cikan = sayac.GetValueOrDefault((ilk, no));
+                Kontrol($"kural ({(ilk ? "ilk kurulum" : "güncelleme")}): {aksilikler[no]}", v.Count == 0 && cikan >= (no == 3 ? 16 : 60), $"{cikan} durum, {v.Count} ihlal: {string.Join(" ;; ", v)}");
+            }
+    }
+
+    // Kaldırmanın her adımında hata, kilit ve başkasının değişikliği: tanınmayan dosya hiç silinmez; EXE duruyorsa Uygulamalar
+    // kaydı da durur, kullanıcı yeniden deneyebilir; başkasının değiştirdiği EXE silinmez.
+    static void KaldirmaKurallari()
+    {
+        var adimlar = new List<string>();
+        var ihlaller = new List<string>();
+        string[] aksilikler = ["yok", "hata", "kilit", "degisen"];
+        int durum = 0;
+        for (int no = 0; no < 4; no++)
+            foreach (string adim in no == 0 ? ["yok"] : adimlar.Distinct().ToArray())
+            {
+                using var k = new Kok().Guncellemeye();
+                string[] yabanci = [Path.Combine(k.O.Klasor, "notlarim.txt"), Path.Combine(k.Ayar, "notum.txt"), Path.Combine(k.Yol, "Masaustu", "Baska.lnk")];
+                foreach (string y in yabanci) File.WriteAllText(y, "yabanci");
+                bool oldu = false, degisti = false;
+                FileStream? tutan = null;
+                k.Adim = a =>
+                {
+                    if (no == 0) adimlar.Add(a);
+                    if (a != adim || oldu) return;
+                    oldu = true;
+                    if (no == 1) throw new IOException("yapay hata");
+                    if (no == 2) tutan = new FileStream(k.O.Exe, FileMode.Open, FileAccess.Read, FileShare.Read);
+                    if (no == 3 && File.Exists(k.O.Exe)) { File.WriteAllText(k.O.Exe, "baskasinin"); degisti = true; }
+                };
+                void Kural(bool dogru, string ne) { if (!dogru) ihlaller.Add($"{adim}/{aksilikler[no]}: {ne}"); }
+                try
+                {
+                    string ozet = KurulumIslemi.KurulumOzeti(k.O);
+                    try
+                    {
+                        var s = KurulumIslemi.Kaldir(k.O, Yeni, () => { }, (_, _) => Process.GetCurrentProcess());
+                        if (s.Durum == KurulumIslemi.KaldirmaDurumu.Basladi) KurulumIslemi.Sil(k.O, ozet, TimeSpan.FromMilliseconds(200));
+                    }
+                    catch (IOException) when (no == 1) { } // çağıran kullanıcıya söyler
+                }
+                catch (Exception e) { Kural(false, $"çöktü {e.GetType().Name}: {e.Message}"); }
+                bool exe = File.Exists(k.O.Exe), kayit = k.Defter.Adlar(KurulumIslemi.KaldirmaKaydi) != null;
+                Kural(yabanci.All(File.Exists), "tanınmayan dosya silindi");
+                Kural(!exe || kayit, "EXE duruyor ama kaldırma kaydı yok");
+                if (no == 0) Kural(!exe && !kayit, "olağan kaldırma tamamlanmadı");
+                if (degisti) Kural(exe && File.ReadAllText(k.O.Exe) == "baskasinin", "başkasının değiştirdiği EXE silindi");
+                if (no == 2) { tutan?.Dispose(); var s2 = KurulumIslemi.Sil(k.O, KurulumIslemi.KurulumOzeti(k.O), TimeSpan.FromSeconds(1)); Kural(!File.Exists(k.O.Exe) && k.Defter.Adlar(KurulumIslemi.KaldirmaKaydi) == null, $"yeniden deneme kaldırmadı ({s2.Durum})"); }
+                durum++;
+            }
+        Kontrol("kural (kaldırma): hiçbir adımda tanınmayan dosya silinmiyor, yarıda kalan kaldırma yeniden denenebiliyor", ihlaller.Count == 0 && durum >= 16, $"{durum} durum: {string.Join(" ;; ", ihlaller)}");
     }
 
     // P1: kaldırma. Asıl kaldırıcı ayarları temizler, program dosyalarını ve kaydı yardımcıya bırakır.

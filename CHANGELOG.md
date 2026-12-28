@@ -1,5 +1,14 @@
 # Sürüm notları
 
+## 1.7.7
+
+- Discord yeniden başlatılırken kısa ömürlü bir süreç araya girerse Discord kapalı kalmıyor.
+- Lite, açık bir hata penceresi yüzünden kapanmayı bekletmiyor.
+- Lite kapanıyorsa henüz kapatmadığı Discord’a dokunmuyor.
+- Başarısız kurulum geri alınırken ya da Lite kaldırılırken başka bir programın değiştirdiği dosya silinmiyor ve üzerine yazılmıyor.
+- Discord’u yeniden başlatma, kurulum, kaldırma ve proxy ayarı artık her adımında çıkarılan aksiliklerle deneniyor (3.400’den fazla durum).
+- README, kılavuz ve hata formu netleştirildi. Hata formu ve dosya doğrulama anlatımı artık İngilizce de var.
+
 ## 1.7.6
 
 - Discord yeniden başlatılırken Lite kapatılırsa Discord kapalı kalmıyor. Lite önce Discord’u açıyor, sonra kapanıyor.

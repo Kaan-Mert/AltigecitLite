@@ -140,7 +140,10 @@ try {
         New-Item -ItemType Directory -Force (Split-Path $hedef) | Out-Null
         $dosya = Get-Item -LiteralPath "$kok\$d" -Force
         if ($dosya.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Bağlantı kaynak olamaz: $d" }
-        if ($d.EndsWith('.ico') -or $d.EndsWith('.png') -or $d.EndsWith('.webp')) { Copy-Item -LiteralPath $dosya.FullName $hedef }
+        if ($d.EndsWith('.ico') -or $d.EndsWith('.png') -or $d.EndsWith('.webp')) {
+            Copy-Item -LiteralPath $dosya.FullName $hedef
+            (Get-Item -LiteralPath $hedef).LastWriteTime = Get-Date # eski tarihli geçici dosyayı Windows üretim sürerken silebiliyor
+        }
         else {
             $metin = [IO.File]::ReadAllText($dosya.FullName, [Text.UTF8Encoding]::new($false, $true))
             [IO.File]::WriteAllText($hedef, $metin.ReplaceLineEndings("`n"))
@@ -175,8 +178,11 @@ try {
             $program = (Get-Item -Path "$gecici\testler\$p\*.exe").FullName
             [pscustomobject]@{ Ad = $p; Komut = $program; Degisken = @() }
         }
-        # discord: sahte süreçlerle, gerçek Discord'a dokunmaz; sekiz bölümü birbirinden bağımsız
-        foreach ($b in 1..8) { [pscustomobject]@{ Ad = "discord $b"; Komut = "$gecici\testler\discord\DiscordTest.exe"; Degisken = "$gecici\sahte-discord", "$b" } }
+        # kurallar: her adımda her aksiliği çıkaran uzun denemeler, kısa testlerden ayrı çalışır
+        foreach ($b in 0..2) { [pscustomobject]@{ Ad = "proxy-ayari kurallar $b"; Komut = (Get-Item -Path "$gecici\testler\proxy-ayari\*.exe").FullName; Degisken = 'kurallar', "$b" } }
+        [pscustomobject]@{ Ad = 'kurulum kurallar'; Komut = "$gecici\testler\kurulum\Kurulum.exe"; Degisken = @('kurallar') }
+        # discord: sahte süreçlerle, gerçek Discord'a dokunmaz; on iki bölümü birbirinden bağımsız (9-12: kurallar)
+        foreach ($b in 1..12) { [pscustomobject]@{ Ad = "discord $b"; Komut = "$gecici\testler\discord\DiscordTest.exe"; Degisken = "$gecici\sahte-discord", "$b" } }
     )
     $sonuclar = $takimlar | ForEach-Object -ThrottleLimit 6 -Parallel {
         $t = $_; $c = @(& $t.Komut @($t.Degisken))

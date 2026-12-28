@@ -1,36 +1,43 @@
-name: Hata bildirimi
-description: Beklenmeyen bir davranışı tekrarlamamıza yardım et.
+name: Hata bildirimi / Bug report
+description: Beklenmeyen bir davranışı anlat. Describe something that does not work.
 body:
   - type: markdown
     attributes:
       value: |
         Güvenlik açığı için bu formu kullanma, özel bildirim formunu kullan.
-        Tam tanılama raporu, ham günlük, kişisel veri içeren ekran görüntüsü, kişisel yol, IP, site listesi veya proxy adresi paylaşma.
+        **Ayrıntılar → Tanılama → Panoya kopyala** ile aldığın özeti okuduktan sonra ekleyebilirsin. **Yerel ayrıntılar** açıkken alınmış ekran görüntüsünü, ham günlüğü, IP adresini ve kişisel klasör yolunu paylaşma.
+
+        Do not report security issues here, use the private form. You may add the summary from **Details → Diagnostics → Copy to clipboard** after reading it. Do not share screenshots of **Local details**, raw logs, IP addresses or personal paths.
   - type: input
     id: surum
     attributes:
-      label: Lite sürümü
-      description: Pencerenin başlığında yazar.
+      label: Lite sürümü / Version
+      description: Pencerenin başlığında yazar. Shown in the window title.
     validations:
       required: true
   - type: input
     id: ortam
     attributes:
-      label: Windows sürümü ve çalıştırma biçimi
-      placeholder: Windows 11 x64, kurmadan çalıştırdım
+      label: Windows sürümü ve çalıştırma biçimi / Windows version, installed or not
+      placeholder: Windows 11 x64, kurmadan çalıştırdım / not installed
     validations:
       required: true
   - type: textarea
     id: tekrar
     attributes:
-      label: Hangi adımlarla tekrarlanıyor?
-      description: Özel adresler yerine example.org gibi örnek adlar kullan.
+      label: Hangi adımlarla tekrarlanıyor? / Steps to reproduce
+      description: Özel adresler yerine example.org gibi örnek adlar kullan. Use example names such as example.org.
     validations:
       required: true
   - type: textarea
     id: sonuc
     attributes:
-      label: Ne bekliyordun ve ne oldu?
-      description: Varsa yalnızca hata türünü ve sorunun ne sıklıkla olduğunu yaz.
+      label: Ne bekliyordun ve ne oldu? / What did you expect, and what happened?
+      description: Sorunun ne sıklıkla olduğunu da yaz. Mention how often it happens.
     validations:
       required: true
+  - type: textarea
+    id: ozet
+    attributes:
+      label: Tanılama özeti / Diagnostics summary
+      description: İsteğe bağlı. Yapıştırmadan önce oku. Optional. Read it before pasting.

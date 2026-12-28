@@ -6,7 +6,7 @@
 
 [Türkçe](README.md)
 
-The first message of an HTTPS connection carries the site name in plain text. Some networks use deep packet inspection (DPI) to read that name and drop the connection. Altıgeçit Lite is a small Windows app that splits this first message for the sites you choose. It does not decrypt traffic and needs no certificate, driver or administrator access.
+Unless ECH is used, the first message of an HTTPS connection carries the site name in plain text. Some networks use deep packet inspection (DPI) to read that name and drop the connection. Altıgeçit Lite is a small Windows app that splits this first message for the sites you choose. It does not decrypt traffic and needs no certificate, driver or administrator access.
 
 <p align="center">
   <a href="https://github.com/Kaan-Mert/AltigecitLite/releases/latest"><img src="docs/download.svg" width="340" alt="Download Altıgeçit Lite. Windows 11, 64-bit, ZIP"></a>
@@ -20,7 +20,7 @@ The first message of an HTTPS connection carries the site name in plain text. So
 
 Built for and tested on Windows 11 (64-bit).
 
-1. Press **Download** above. On the page that opens, scroll to **Assets** and click the file whose name ends with `win-x64.zip`.
+1. Press **Download** above. On the page that opens, click the download link at the top, or the file whose name ends with `win-x64.zip` under **Assets**.
 2. Right-click the ZIP and choose **Extract All**. Open `AltigecitLite.exe` in the extracted folder and press **Install**.
 3. Open Discord or your browser as usual.
 
@@ -29,7 +29,7 @@ Built for and tested on Windows 11 (64-bit).
 | If you see this | Do this |
 | --- | --- |
 | Windows asks for “.NET” | Download and install [.NET 10 Desktop Runtime x64](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) from Microsoft, then open Lite again. |
-| “Windows protected your PC” | The app is not digitally signed yet, so Windows may warn you. First check that you downloaded it from this page and that [its hash matches](SECURITY.md#paket-doğrulama). If you are sure, choose **More info → Run anyway**. If not, do not run it. |
+| “Windows protected your PC” | The app is not digitally signed yet, so Windows may warn you. First check that you downloaded it from this page and that [its hash matches](SECURITY.md#verify-your-download). If you are sure, choose **More info → Run anyway**. If not, do not run it. |
 | Discord is stuck on its update screen | Press **Open Discord** in the Lite window. |
 
 “Download ZIP” under the green **Code** button downloads the source code, not the app. All versions are on the [Releases](https://github.com/Kaan-Mert/AltigecitLite/releases) page.
@@ -37,10 +37,10 @@ Built for and tested on Windows 11 (64-bit).
 ## Using Lite
 
 - **Minimize:** Lite keeps running in the tray. **Close:** Lite exits and restores your previous Windows proxy setting.
-- **Edit site list:** Enter one domain per line, save, then restart Lite. Subdomains are included. A single `*` matches every site.
+- **Edit site list:** Enter one domain per line, save, then restart Lite. Subdomains are included. A single `*` matches every eligible domain.
 - **Auto-detect Discord:** Restarts a newly opened Discord with Lite’s settings when needed. You can turn it off if you only use a browser.
 - **Sun and moon:** Switch between day and night. The **English / Türkçe** button changes the language.
-- **If something does not open:** **Details → Errors** shows the reason. **Connection help** guides you through the checks.
+- **If something does not open:** **Details → Errors** shows the reason. **Connection help** guides you through the checks. If that does not solve it, [write here](https://github.com/Kaan-Mert/AltigecitLite/issues).
 
 **Update:** Close Lite, extract the new ZIP, open `AltigecitLite.exe` and press **Update**. It installs over the old version and keeps your settings. **Uninstall:** Settings → Apps → Installed apps → Altıgeçit Lite. If you edited the list, back up `%LOCALAPPDATA%\Programs\AltigecitLite\siteler-lite.txt` first.
 
@@ -55,14 +55,14 @@ flowchart LR
     L -->|First message is split| S[Destination server]
 ```
 
-- **Works at the TLS layer.** The first message is split at TLS record or TCP segment level. Four methods are tried in order and the working one is remembered. Names are resolved over encrypted DNS.
+- **Works at the TLS layer.** The first message is split at TLS record or TCP segment level. Four methods are tried in order and the working one is remembered. Listed domains are resolved over encrypted DNS.
 - **Restores your settings.** The previous proxy setting is protected with Windows DPAPI. After a forced exit, the next launch tries to recover it.
 - **Installation can roll back.** If a new version crashes on startup, setup tries to restore the previous files, shortcuts and registry entries. It tells you if anything could not be restored.
 - **Tries not to interrupt calls.** If Discord shows signs of a voice call (an open UDP socket), it is not restarted automatically.
 - **More than 500 automated checks.** They use local TLS servers, a fake registry, temporary processes and a separate Windows desktop.
-- **No external packages.** The single executable stays below 1 MB, enforced on every build.
+- **No external packages.** The single executable stays below 1 MB, not counting the .NET runtime. This is enforced on every build.
 
-**Limits:** Lite is not a VPN and does not hide your IP address. Discord voice does not pass through it. Results depend on your network. It has not been tested with Discord running as administrator or with the new Phoenix client.
+**Limits:** Lite is not a VPN and does not hide your IP address. Discord voice does not pass through it. Results depend on your network. Not tested yet: Discord running as administrator, the new Phoenix client, other internet providers and a clean PC without .NET.
 
 ## Build and test
 

@@ -4,7 +4,7 @@ Altıgeçit Lite’ın nasıl çalıştığını ve sınırlarını anlatır. Ku
 
 ## İlk mesajı bölmek
 
-HTTPS’te içerik şifrelidir, ama ilk mesaj (ClientHello) gidilen sitenin adını açık taşır. Buna SNI denir. DPI yapan bir ağ bu ada bakıp bağlantıyı kesebilir. TLS bir mesajın birden çok kayda, TCP de verinin birden çok pakete bölünmesine izin verir. Sunucu parçaları birleştirir.
+HTTPS’te içerik şifrelidir, ama ECH kullanılmıyorsa ilk mesaj (ClientHello) gidilen sitenin adını açık taşır. Buna SNI denir. DPI yapan bir ağ bu ada bakıp bağlantıyı kesebilir. TLS bir mesajın birden çok kayda, TCP de verinin birden çok pakete bölünmesine izin verir. Sunucu parçaları birleştirir.
 
 ```
 Tarayıcı / Discord güncelleyicisi
@@ -77,7 +77,7 @@ Discord’un güncelleyicisi PAC betiğine bakmaz. Sırasıyla `HTTPS_PROXY` de�
 - Üç dakikada en fazla üç otomatik yeniden başlatma yapılır.
 - Çalışan Discord’un belleğinden yalnızca dört proxy değişkeni alınır, gerisi atılır.
 
-Lite tam bu sırada kapatılırsa önce Discord’u proxy ayarı olmadan yeniden açar, sonra kapanır.
+Lite tam bu sırada kapatılırsa önce Discord’u kendi proxy değişkenlerini eklemeden yeniden açar, sonra kapanır.
 
 **Discord’u aç** düğmesi, açık bir Discord varsa önce sorar. Elle yeniden başlatma görüşmeyi kesebilir.
 
@@ -106,7 +106,7 @@ Bağlandığın siteler diske yazılmaz. Penceredeki kayıtlar bellekte durur ve
 - ECH kullanan bir bağlantıda görünen ad farklı olur ve bağlantı kapanır.
 - Discord’un sesi UDP ile doğrudan gider, Lite’tan geçmez.
 - Yönetici olarak çalışan Discord’u kapatamaz.
-- Windows 11 x64 üzerinde deneniyor. Phoenix istemcisi, yönetici olarak çalışan Discord ve farklı internet sağlayıcıları henüz denenmedi.
+- Windows 11 x64 üzerinde deneniyor. Phoenix istemcisi, yönetici olarak çalışan Discord, farklı internet sağlayıcıları ve .NET kurulu olmayan temiz bir bilgisayar henüz denenmedi.
 - Görev Yöneticisi’nden sonlandırılırsa proxy ayarı o an geri dönmez. Lite’ı açıp çarpıyla kapatınca döner.
 - Kurumsal ağlarda proxy betiğini değiştirmeden önce ağ yöneticine danış.
 

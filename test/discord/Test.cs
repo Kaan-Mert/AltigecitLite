@@ -205,8 +205,8 @@ static class Test
                 var b = new ProcessStartInfo(Path.Combine(kok, "Baska", Discord.ExeAdi)) { UseShellExecute = false };
                 b.Environment["SAHTE_MOD"] = mod; b.Environment["SAHTE_OLAY"] = ad;
                 using var p = Process.Start(b)!;
-                using var soru = new ManualResetEvent(false);
-                using var yanit = new ManualResetEvent(false);
+                using var soru = new Semaphore(0, int.MaxValue);
+                using var yanit = new Semaphore(0, int.MaxValue);
                 var s = GuvenliDosya.HazirBekle(p, olay, sure, soru, yanit);
                 if (!p.HasExited) p.Kill();
                 return s;
@@ -749,13 +749,43 @@ static class Test
         using (var kapanis = Baslat(uygulama, "kal", temiz: true))
         {
             await Bekle(() => Discord.Listele().Count == 1, 4);
-            Discord.Kapaniyor = true;
+            var kapatan = new Thread(() => { kapanis.WaitForExit(); Discord.Kapaniyor = true; }) { IsBackground = true, Priority = ThreadPriority.Highest };
+            kapatan.Start();
             string? kapanisHata = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: Discord.Listele()));
             Discord.Kapaniyor = false;
             var acilan = Discord.Listele();
             Kontrol("Lite kapanırken yeniden açılan Discord proxy ayarı olmadan açılıyor", kapanisHata == null && acilan.Count == 1
                 && acilan[0].Pid != kapanis.Id && Ortam(acilan[0].Pid) is { } o && o["ALL_PROXY"] == "<yok>" && o["HTTPS_PROXY"] == "<yok>", kapanisHata ?? "");
         }
+
+        // 1.7.7: Lite kapanıyorsa ve henüz hiçbir şey kapatılmadıysa Discord'a dokunulmaz.
+        HepsiniKapat();
+        Discord.Unut();
+        using (var dokunma = Baslat(uygulama, "kal", temiz: true))
+        {
+            await Bekle(() => Discord.Listele().Count == 1, 4);
+            Discord.Kapaniyor = true;
+            string? dokunmaHata = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: Discord.Listele()));
+            Discord.Kapaniyor = false;
+            Kontrol("Lite kapanırken henüz kapatılmamış Discord'a dokunulmuyor", dokunmaHata == null && Calisiyor(dokunma.Id), dokunmaHata ?? "");
+        }
+
+        // 1.7.7: ana Discord kapatıldıktan sonra kısa ömürlü bir süreç görünüp kendiliğinden kapanırsa Discord kapalı kalmamalı.
+        int acilmayan = 0; string kisaHata = "";
+        for (int tekrar = 0; tekrar < 4; tekrar++)
+        {
+            HepsiniKapat();
+            Discord.Unut();
+            using var asil = Baslat(uygulama, "kal", temiz: true);
+            await Bekle(() => Discord.Listele().Count == 1, 4);
+            var doguran = new Thread(() => { asil.WaitForExit(); for (int i = 0; i < 12; i++) { Baslat(uygulama, "erken").Dispose(); Thread.Sleep(5); } }) { IsBackground = true, Priority = ThreadPriority.Highest };
+            doguran.Start();
+            string? h2 = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: Discord.Listele()));
+            doguran.Join(5000);
+            await Task.Delay(700);
+            if (Discord.Listele().Count == 0) { acilmayan++; kisaHata = h2 ?? "hata yok"; }
+        }
+        Kontrol("kapatma sırasında görünüp kapanan süreç Discord'u kapalı bırakmıyor", acilmayan == 0, $"({acilmayan}/4 kapalı kaldı: {kisaHata})");
 
         // 1.7.6: Lite henüz hiçbir şeyi kapatmadan kullanıcı Discord'dan çıktıysa otomatik yakalama onu geri açmaz.
         HepsiniKapat();
@@ -768,6 +798,22 @@ static class Test
             await Bekle(() => Discord.Listele().Count == 0, 3);
             string? cikisHata = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: cikanlar));
             Kontrol("kullanıcının kapattığı Discord otomatik yolda geri açılmıyor", cikisHata == null && !await Bekle(() => Discord.Listele().Count > 0, 1.5), cikisHata ?? "");
+        }
+
+        // 1.7.7: aynı kural, deneme sınırı ya da süre dolduğunda da geçerli.
+        HepsiniKapat();
+        Discord.Unut();
+        using (var cikilan = Baslat(uygulama, "kal", temiz: true))
+        {
+            await Bekle(() => Discord.Listele().Count == 1, 4);
+            var cikanlar = Discord.Listele();
+            HepsiniKapat();
+            await Bekle(() => Discord.Listele().Count == 0, 3);
+            var sure = Discord.KapatmaSuresi;
+            Discord.KapatmaSuresi = TimeSpan.Zero;
+            string? sinirHata = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: cikanlar));
+            Discord.KapatmaSuresi = sure;
+            Kontrol("deneme sınırı dolunca da kullanıcının kapattığı Discord geri açılmıyor", sinirHata == null && !await Bekle(() => Discord.Listele().Count > 0, 1.5), sinirHata ?? "");
         }
 
         // 1.7.6: süresinde kapanmayan Discord'dan vazgeçiliyor. "Birazdan yeniden denenecek" denmemeli.
@@ -850,6 +896,89 @@ static class Test
         HepsiniKapat();
     }
 
+    // 1.7.7: tek tek durumlar yerine kurallar. Kapatıp açmanın her adımında her aksilik çıkarılır, sonunda hep aynı sorular sorulur:
+    // Lite kapattıysa Discord açık mı, kapatmadıysa kendi hâlinde mi, başka birinin açtığı Discord duruyor mu, mesaj doğru mu?
+    static async Task Kurallar(bool otomatik, bool ilkYari)
+    {
+        string hazirlik = Path.Combine(Discord.Klasor, "__discord_updater_host_install_staging");
+        var alan = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+        Process? Acilan() => (Process?)typeof(Discord).GetField("bizim", alan)!.GetValue(null);
+        var dokunulamayan = (HashSet<(int, DateTime?)>)typeof(Discord).GetField("dokunulamayan", alan)!.GetValue(null)!;
+        string[] adimlar = ["basla", "liste0", "tutamak0", "son0", "bitti0", "beklendi0", "liste1", "sonuc", "ac"];
+        string[] aksilikler = ["süreçler kendiliğinden kapanırsa", "kısa ömürlü süreçler doğarsa", "başka bir Discord açılırsa", "yakalama kapatılırsa", "Lite kapanırsa",
+            "güncelleme başlarsa", "süre dolarsa", "UDP görünürse", "yetki okunamazsa"];
+        foreach (string aksilik in ilkYari ? aksilikler[..4] : aksilikler[4..])
+        {
+            var ihlaller = new List<string>();
+            var cikan = new List<string>(); // aksiliğin gerçekten çıktığı adımlar
+            foreach (string adim in adimlar)
+            {
+                HepsiniKapat();
+                Acilan()?.Dispose();
+                typeof(Discord).GetField("bizim", alan)!.SetValue(null, null);
+                Discord.Unut();
+                Discord.Otomatikler.Clear();
+                dokunulamayan.Clear();
+                if (Directory.Exists(hazirlik)) Directory.Delete(hazirlik);
+                (Discord.OtomatikIzleme, Discord.Kapaniyor, Discord.KapatmaSuresi, yetki) = (true, false, TimeSpan.FromSeconds(aksilik.StartsWith("süre dol") ? 0.6 : 5), YetkiDurumu.Normal);
+                Discord.UdpDenetimi = _ => false;
+
+                using var ana = Baslat(uygulama, "cocuk", temiz: true);
+                await Bekle(() => Discord.Listele().Count == 2, 5);
+                var karar = Discord.Listele();
+                using var alt = Process.GetProcessById(karar.Single(x => x.Pid != ana.Id).Pid);
+                _ = alt.Handle;
+                Process? yabanci = null;
+                bool oldu = false;
+                Discord.Adim = a =>
+                {
+                    if (a != adim || oldu) return;
+                    oldu = true;
+                    switch (Array.IndexOf(aksilikler, aksilik))
+                    {
+                        case 0: HepsiniKapat(); break;
+                        case 1: for (int i = 0; i < 3; i++) Baslat(uygulama, "erken", temiz: true).Dispose(); break;
+                        case 2: yabanci = Baslat(uygulama, "kal", temiz: true); break;
+                        case 3: Discord.OtomatikIzleme = false; break;
+                        case 4: Discord.Kapaniyor = true; break;
+                        case 5: Directory.CreateDirectory(hazirlik); break;
+                        case 6: Thread.Sleep(700); break;
+                        case 7: Discord.UdpDenetimi = _ => true; break;
+                        case 8: yetki = YetkiDurumu.Bilinmiyor; break;
+                    }
+                };
+                var saat = Stopwatch.StartNew();
+                string? hata = await Hata(() => otomatik ? Discord.YenidenBaslat(Port, yalnizBunlar: karar) : Discord.YenidenBaslat(Port, onaylanan: karar));
+                double sn = saat.Elapsed.TotalSeconds;
+                Discord.Adim = _ => { };
+                yetki = YetkiDurumu.Normal;
+                await Task.Delay(400);
+                bool Kapatti(Process p) => p.HasExited && p.ExitCode == 1; // Lite 1 ile, test -1 ile kapatır
+                bool kapatti = Kapatti(ana) || Kapatti(alt);
+                var acik = Discord.Listele();
+                var acilan = Acilan();
+                void Kural(bool dogru, string ne) { if (!dogru) ihlaller.Add($"{adim}: {ne} [{hata}]"); }
+                Kural(sn < 9 && !Discord.Mesgul, $"çok sürdü ({sn:0.0} sn)");
+                Kural(!kapatti || acik.Count > 0 || aksilik.StartsWith("güncelleme") && hata != null, "Discord kapalı kaldı");
+                if (!kapatti)
+                {
+                    Kural(!otomatik || acilan == null, "kapatmadığı hâlde yeniden açtı");
+                    Kural(aksilik == aksilikler[0] || !ana.HasExited && !alt.HasExited, "Discord kayboldu");
+                }
+                if (yabanci != null) Kural(!yabanci.HasExited, "başkasının açtığı Discord'u kapattı");
+                if (hata?.Contains("dokunulmadı") == true) Kural(!kapatti, "kapattığı hâlde dokunulmadı dedi");
+                if (hata?.Contains("yeniden denenecek") == true) Kural(acik.Any(x => !dokunulamayan.Contains((x.Pid, x.Baslama))), "denenmeyecek ama denenecek dedi");
+                if (acilan is { HasExited: false })
+                    Kural(Ortam(acilan.Id)["HTTPS_PROXY"] == (Discord.Kapaniyor ? "<yok>" : $"http://127.0.0.1:{Port}"), "yanlış proxy değişkeni");
+                yabanci?.Dispose();
+                if (oldu) cikan.Add(adim);
+            }
+            Kontrol($"kural ({(otomatik ? "otomatik" : "elle")}): {aksilik}", ihlaller.Count == 0 && cikan.Count >= 8, $"{cikan.Count} adım: {string.Join(" ;; ", ihlaller)}");
+        }
+        (Discord.OtomatikIzleme, Discord.Kapaniyor) = (true, false);
+        if (Directory.Exists(hazirlik)) Directory.Delete(hazirlik);
+    }
+
     static async Task<int> Main(string[] args)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -890,6 +1019,7 @@ static class Test
             if (bolum is "3" or "5") { await YeniTestler153(bolum == "3", bolum == "5"); return Sonuc(); }
             if (bolum is "6") { await YeniTestler154(); return Sonuc(); }
             if (bolum is "8") { await YeniTestler155(); return Sonuc(); }
+            if (bolum is "9" or "10" or "11" or "12") { await Kurallar(bolum is "9" or "10", bolum is "9" or "11"); return Sonuc(); }
             if (bolum is "7") { await YeniTestler154b(); return Sonuc(); }
             if (bolum is "4") { await YeniTestler(); return Sonuc(); }
 

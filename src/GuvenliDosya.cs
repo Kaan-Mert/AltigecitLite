@@ -86,7 +86,7 @@ static class GuvenliDosya
 
     // Yeni süreç hazır sinyalini verene, kapanana ya da süre dolana kadar bekler.
     public static HazirSonucu HazirBekle(Process surec, EventWaitHandle olay, TimeSpan sure,
-        EventWaitHandle soru, EventWaitHandle yanit, TimeSpan? onaySuresi = null)
+        Semaphore soru, Semaphore yanit, TimeSpan? onaySuresi = null)
     {
         using var bitis = new ManualResetEvent(false) { SafeWaitHandle = new SafeWaitHandle(surec.Handle, ownsHandle: false) };
         // PAC sorusunu ya da bir hatayı okurken açılış süresini tüketme. Her aşamada süreç sonunu
@@ -94,13 +94,11 @@ static class GuvenliDosya
         int i;
         while ((i = WaitHandle.WaitAny([olay, bitis, soru], sure)) == 2)
         {
-            soru.Reset();
             // Süre dolarsa yalnızca kurucu beklemeyi bırakır. Uygulama kararı
             // kullanıcıya bırakır, açık bir sürecin dosyaları geri alınmaz.
             i = WaitHandle.WaitAny([olay, bitis, yanit], onaySuresi ?? TimeSpan.FromMinutes(5));
             if (i == WaitHandle.WaitTimeout) return HazirSonucu.OnayBekliyor;
             if (i != 2) break;
-            yanit.Reset();
         }
         if (i == 0 || olay.WaitOne(0)) return HazirSonucu.Hazir;
         if (i == WaitHandle.WaitTimeout) return HazirSonucu.Gecikti;
@@ -150,11 +148,12 @@ static class GuvenliDosya
     public static string[] UygulamaDosyalari => [.. YanDosyalar, ExeAdi];
 
     // Silinemeyen: kullanımda olduğu için silinemeyen bilinen dosyalar. Korunan: tanınmayan dosya ve klasörler (başarısızlık değil).
-    // ExeYok: işlem sonunda EXE yok (silindi ya da hiç yoktu).
-    public sealed record SilmeSonucu(List<string> Silinemeyen, List<string> Korunan, bool ExeYok);
+    // ExeYok: işlem sonunda EXE yok (silindi ya da hiç yoktu). ExeDegisti: beklerken EXE başkasının olmuş, silinmedi.
+    public sealed record SilmeSonucu(List<string> Silinemeyen, List<string> Korunan, bool ExeYok, bool ExeDegisti = false);
 
     // Bilinen dosyaları siler; kullanımdaysa süre dolana kadar yeniden dener. Klasör boş kalırsa onu da siler.
-    public static SilmeSonucu UygulamaDosyalariniSil(string klasor, TimeSpan sure)
+    // bizim: EXE hâlâ kaldırılmak istenen mi? Her denemede, silmeden hemen önce yeniden sorulur.
+    public static SilmeSonucu UygulamaDosyalariniSil(string klasor, TimeSpan sure, Func<bool>? bizim = null)
     {
         if (!Directory.Exists(klasor)) return new([], [], true);
         string exe = Path.Combine(klasor, ExeAdi);
@@ -171,7 +170,11 @@ static class GuvenliDosya
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { kalan.Add(yol); }
             }
             if (kalan.Count == 0 && File.Exists(exe))
-                try { File.Delete(exe); }
+                try
+                {
+                    if (bizim?.Invoke() == false) return new([], [], false, ExeDegisti: true);
+                    File.Delete(exe);
+                }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { kalan.Add(exe); }
             if (kalan.Count == 0 || DateTime.UtcNow >= bitis) break;
             Thread.Sleep(250);

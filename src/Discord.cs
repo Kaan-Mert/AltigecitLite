@@ -95,7 +95,7 @@ static class Discord
     public static readonly List<DateTime> Otomatikler = []; // son otomatik yeniden başlatmalar
 
     public static bool Mesgul { get; private set; } // yeniden başlatma sürüyor
-    public static bool Kapaniyor; // Lite, süren yeniden başlatma bitince kapanacak
+    public static volatile bool Kapaniyor; // Lite, süren yeniden başlatma bitince kapanacak
 
     static string Kok => Path.TrimEndingDirectorySeparator(Path.GetFullPath(Klasor));
 
@@ -350,7 +350,11 @@ static class Discord
                 if (yalnizBunlar != null) Vazgec(yalnizBunlar); // aynısı için her seferinde yeniden uyarma
                 throw new InvalidOperationException(hedef.Aciklama);
             }
+            Adim("basla");
             var (kalan, engel, kapatildi) = await Task.Run(() => Kapat(karar, otomatik, exe));
+            // Kapatma başladıktan sonra çıkan engel (ör. araya giren kısa ömürlü bir süreç) kendiliğinden de kalkabilir.
+            // Hiç Discord kalmadıysa yeniden aç, yoksa kullanıcının Discord'u kapalı kalırdı.
+            if (kapatildi && (engel != null || kalan.Count > 0) && await Task.Run(HicKalmadi)) (kalan, engel) = ([], null);
             if (engel != Engel.Udp) udpSayisi = 0;
             if (engel != Engel.Degisti) degisenSayisi = 0;
             if (engel != null)
@@ -388,6 +392,7 @@ static class Discord
                 Vazgec(kalan); // aynıları için tekrar tekrar deneme
                 throw new InvalidOperationException(KapatilamadiMesaji(kalan, false));
             }
+            Adim("ac");
             sonBaslatma = DateTime.Now;
             if (otomatik) Otomatikler.Add(sonBaslatma);
             Ac(exe, port, bilgisayarAcilisi);
@@ -398,6 +403,15 @@ static class Discord
             Mesgul = false;
         }
     }
+
+    static bool HicKalmadi()
+    {
+        for (int i = 0; i < 20; i++, Thread.Sleep(100)) if (Listele().Count == 0) return true;
+        return false;
+    }
+
+    // Kapatıp açmanın adımları. Testler her adımda bir aksilik çıkarır (süreç ölür, yenisi doğar, Lite kapanır…).
+    internal static Action<string> Adim = _ => { };
 
     enum Engel { Iptal, Degisti, Guncelleme, Udp, Yetki }
 
@@ -413,8 +427,9 @@ static class Discord
         for (int tur = 0; tur < 5 && DateTime.UtcNow < bitis; tur++)
         {
             var grup = Listele();
+            Adim($"liste{tur}");
             if (kapatildi && grup.Count == 0) break;
-            if (otomatik && !kapatildi && !OtomatikIzleme) return (grup, Engel.Iptal, kapatildi);
+            if (otomatik && !kapatildi && (!OtomatikIzleme || Kapaniyor)) return (grup, Engel.Iptal, kapatildi);
             if (grup.Any(x => !x.Bizim || x.Baslama == null || x.Yonetici != false)) return (grup, Engel.Yetki, kapatildi);
             if (!otomatik && tur == 0 && grup.Count != karar.Count) return (grup, Engel.Degisti, kapatildi);
             // Yalnız doğrulanabilen üst süreç zincirini genişlet. Zaman sırası tek başına yeterli değildir.
@@ -449,20 +464,26 @@ static class Discord
                     if (Surec.Baslama(h) != x.Baslama || !string.Equals(Surec.Yol(h), x.Yol, StringComparison.OrdinalIgnoreCase)
                         || ben == null || Surec.Kimlik(h) != (ben, false)) return (grup, Engel.Degisti, kapatildi);
                 }
+                Adim($"tutamak{tur}");
                 if (eksildi) continue; // bir süreç bu arada kendiliğinden kapandı: listeyi yeniden al
                 if (!File.Exists(exe) || grup.Any(x => x.Aile != null && x.Aile != Aile(exe))) return (grup, Engel.Degisti, kapatildi);
                 if (GuncellemeSuruyor(grup) != null) return (grup, Engel.Guncelleme, kapatildi);
                 if (otomatik && !kapatildi && UdpDenetimi(grup.Select(x => x.Pid).ToHashSet()) != false) return (grup, Engel.Udp, kapatildi);
                 if (!grup.ToHashSet().SetEquals(Listele())) return (grup, Engel.Degisti, kapatildi);
-                if (otomatik && !kapatildi && !OtomatikIzleme) return (grup, Engel.Iptal, kapatildi);
-                // Kapanmayan süreç Bekle'yi sürenin sonuna kadar tutar, sonraki tur olmaz. Yani sonraki turda yalnızca bunlardan az önce
-                // doğmuş süreçler görülür: görüşmede olamazlar, açılıştaki kısa UDP soketleri de işi yarıda bıraktırmamalı.
+                if (otomatik && !kapatildi && (!OtomatikIzleme || Kapaniyor)) return (grup, Engel.Iptal, kapatildi);
+                // Hepsi kapanmadıysa sonraki tura geçilmez. Yani sonraki turda yalnızca bunlardan az önce doğmuş süreçler görülür:
+                // görüşmede olamazlar, açılıştaki kısa UDP soketleri de işi yarıda bıraktırmamalı.
+                Adim($"son{tur}");
                 foreach (var h in tutamaklar) kapatildi |= Surec.Bitir(h);
-                foreach (var h in tutamaklar) Surec.Bekle(h, (int)(bitis - DateTime.UtcNow).TotalMilliseconds);
+                Adim($"bitti{tur}");
+                if (!tutamaklar.All(h => Surec.Bekle(h, (int)(bitis - DateTime.UtcNow).TotalMilliseconds))) break;
+                Adim($"beklendi{tur}");
             }
             finally { foreach (var h in tutamaklar) h.Dispose(); }
         }
-        return (Listele(), null, kapatildi);
+        Adim("sonuc");
+        var son = Listele();
+        return (son, otomatik && !kapatildi && son.Count == 0 ? Engel.Iptal : null, kapatildi); // Lite kapatmadıysa kullanıcı çıkmıştır: geri açma
     }
 
     // Kesin olmayan teşhis kesinmiş gibi söylenmez: "yönetici" yalnızca Windows öyle dediyse.

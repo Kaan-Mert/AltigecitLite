@@ -53,6 +53,8 @@ static class ArayuzTesti
 
     [DllImport("user32.dll", EntryPoint = "SendMessageW")]
     static extern nint SendMessage(nint pencere, int mesaj, nint w, nint l);
+    [DllImport("user32.dll", EntryPoint = "FindWindowW", CharSet = CharSet.Unicode)]
+    static extern nint FindWindow(string sinif, string baslik);
     [DllImport("user32.dll", EntryPoint = "PostMessageW")]
     static extern bool PostMessage(nint pencere, int mesaj, nint w, nint l);
 
@@ -453,6 +455,28 @@ static class ArayuzTesti
                 mesgul.SetValue(null, false);
                 Kontrol($"Discord yeniden başlatılırken pencere bitmesini bekleyip kapanır ({kapatma})\t({neden})", bekledi && Bekle(() => kapanan.IsDisposed));
                 Discord.Kapaniyor = false;
+            }
+            // 1.7.7: "Discord'u aç" hatasının penceresi açıkken kapatılan Lite, o pencereye basılmasını beklemesin.
+            using (var hatali = new Pencere(8899, false, true, siteler.Bilgi, () => siteler.Bilgi))
+            {
+                hatali.Show();
+                var acDugmesi = Bul<Button>(hatali).Single(x => x.Text == "Discord'u aç");
+                acDugmesi.Enabled = true; // deneme penceresinde YenidenBaslat hemen hata verir
+                int adim = 0;
+                bool kapandi = false, kutuVardi = false;
+                using var saat = new System.Windows.Forms.Timer { Interval = 200 };
+                saat.Tick += (_, _) =>
+                {
+                    nint kutu = FindWindow("#32770", "Altıgeçit Lite");
+                    if (adim == 0) { if (kutu == 0) return; kutuVardi = true; hatali.Close(); }
+                    if (++adim == 3) { kapandi = hatali.IsDisposed; if (kutu != 0) PostMessage(kutu, 0x10, 0, 0); saat.Stop(); }
+                };
+                saat.Start();
+                acDugmesi.PerformClick();
+                Bekle(() => adim >= 3);
+                Bekle(() => hatali.IsDisposed);
+                Discord.Kapaniyor = false;
+                Kontrol("hata penceresi açıkken kapatılan Lite beklemeden kapanır", kutuVardi && kapandi);
             }
             Dil.Ingilizce = true;
             foreach (float oran in new[] { 1.5f, 2f })
