@@ -1,5 +1,14 @@
 # Sürüm notları
 
+## 1.7.6
+
+- Discord yeniden başlatılırken Lite kapatılırsa Discord kapalı kalmıyor. Lite önce Discord’u açıyor, sonra kapanıyor.
+- Discord’dan kendin çıktıysan otomatik yakalama onu geri açmıyor.
+- Süresinde kapanmayan Discord için yanlışlıkla “yeniden denenecek” denmiyor.
+- Kurulum, beklerken başka bir programın değiştirdiği dosyanın üzerine yazmıyor.
+- Kurulumdan sonraki açılışta ikinci bir pencere çıkarsa onu okurken de süre dolmuyor.
+- README ve kılavuzdaki fazla kesin ifadeler düzeltildi.
+
 ## 1.7.5
 
 - Discord kapatıldıktan sonra otomatik yakalama kapatılırsa Discord kapalı kalmıyor, yeniden açılıyor.

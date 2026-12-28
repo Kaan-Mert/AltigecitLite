@@ -743,6 +743,46 @@ static class Test
                 && await Bekle(() => Discord.Listele().Count == 1, 3), yarimHata ?? "");
         }
 
+        // 1.7.6: Lite kapanmak üzereyken açılan Discord'a kapanacak proxy'nin adresi verilmez, yoksa güncelleyicisi ona takılır.
+        HepsiniKapat();
+        Discord.Unut();
+        using (var kapanis = Baslat(uygulama, "kal", temiz: true))
+        {
+            await Bekle(() => Discord.Listele().Count == 1, 4);
+            Discord.Kapaniyor = true;
+            string? kapanisHata = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: Discord.Listele()));
+            Discord.Kapaniyor = false;
+            var acilan = Discord.Listele();
+            Kontrol("Lite kapanırken yeniden açılan Discord proxy ayarı olmadan açılıyor", kapanisHata == null && acilan.Count == 1
+                && acilan[0].Pid != kapanis.Id && Ortam(acilan[0].Pid) is { } o && o["ALL_PROXY"] == "<yok>" && o["HTTPS_PROXY"] == "<yok>", kapanisHata ?? "");
+        }
+
+        // 1.7.6: Lite henüz hiçbir şeyi kapatmadan kullanıcı Discord'dan çıktıysa otomatik yakalama onu geri açmaz.
+        HepsiniKapat();
+        Discord.Unut();
+        using (var cikilan = Baslat(uygulama, "kal", temiz: true))
+        {
+            await Bekle(() => Discord.Listele().Count == 1, 4);
+            var cikanlar = Discord.Listele();
+            HepsiniKapat();
+            await Bekle(() => Discord.Listele().Count == 0, 3);
+            string? cikisHata = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: cikanlar));
+            Kontrol("kullanıcının kapattığı Discord otomatik yolda geri açılmıyor", cikisHata == null && !await Bekle(() => Discord.Listele().Count > 0, 1.5), cikisHata ?? "");
+        }
+
+        // 1.7.6: süresinde kapanmayan Discord'dan vazgeçiliyor. "Birazdan yeniden denenecek" denmemeli.
+        HepsiniKapat();
+        Discord.Unut();
+        using (var kapanmayan = Baslat(uygulama, "kal", temiz: true))
+        {
+            await Bekle(() => Discord.Listele().Count == 1, 4);
+            var sure = Discord.KapatmaSuresi;
+            Discord.KapatmaSuresi = TimeSpan.Zero;
+            string? kalanHata = await Hata(() => Discord.YenidenBaslat(Port, yalnizBunlar: Discord.Listele()));
+            Discord.KapatmaSuresi = sure;
+            Kontrol("kapanmayan Discord için yeniden denenecek denmiyor", Calisiyor(kapanmayan.Id) && kalanHata?.Contains("kapatılamadı") == true && !kalanHata.Contains("yeniden denenecek"), kalanHata ?? "");
+        }
+
         // 1.7.5: bu arada kapanmış süreç "yetki yok" sayılmamalı, yoksa yanlış yönetici uyarısı verilip vazgeçiliyor.
         int kapanan;
         using (var kisa = Baslat(uygulama, "erken")) { kapanan = kisa.Id; kisa.WaitForExit(); }

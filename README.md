@@ -29,7 +29,7 @@ Windows 11 (64 bit) için hazırlandı ve orada denendi.
 | Bununla karşılaşırsan | Ne yapmalısın? |
 | --- | --- |
 | Windows “.NET” kurmanı istiyor | [.NET 10 Desktop Runtime x64](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) dosyasını Microsoft’tan indirip kur, sonra Lite’ı yeniden aç. |
-| “Windows bilgisayarınızı korudu” uyarısı | Program dijital olarak imzalı değil. Yalnızca bu sayfadan indirdiysen **Ek bilgi → Yine de çalıştır**’a bas, emin değilsen açma. [Dosyayı doğrulama](SECURITY.md#paket-doğrulama) |
+| “Windows bilgisayarınızı korudu” uyarısı | Program henüz dijital olarak imzalı değil, Windows bu yüzden uyarabilir. Önce dosyayı bu sayfadan indirdiğini ve [özetinin eşleştiğini](SECURITY.md#paket-doğrulama) kontrol et. Eminsen **Ek bilgi → Yine de çalıştır**, değilsen çalıştırma. |
 | Discord güncelleme ekranında kalıyor | Lite penceresindeki **Discord’u aç** düğmesine bas. |
 
 Yeşil **Code** düğmesindeki “Download ZIP” programı değil, kaynak kodunu indirir. Bütün sürümler [Releases](https://github.com/Kaan-Mert/AltigecitLite/releases) sayfasında.
@@ -38,7 +38,7 @@ Yeşil **Code** düğmesindeki “Download ZIP” programı değil, kaynak kodun
 
 - **Küçült:** Lite saatin yanında çalışmaya devam eder. **Çarpı:** Lite kapanır ve Windows’un önceki proxy ayarı geri gelir.
 - **Site listesini düzenle:** Her satıra bir alan adı yaz (`ornek.com`), kaydet, Lite’ı kapatıp aç. Alt alan adları dahildir. Tek başına `*` bütün siteleri kapsar.
-- **Discord’u otomatik yakala:** Yeni açılan Discord’u bir kez yeniden başlatır. Yalnızca tarayıcı kullanıyorsan kapatabilirsin.
+- **Discord’u otomatik yakala:** Yeni açılan Discord’u gerekirse kendi ayarıyla yeniden başlatır. Yalnızca tarayıcı kullanıyorsan kapatabilirsin.
 - **Güneş ve hilal:** Gündüz ve gece görünümü arasında geçer. **English / Türkçe** düğmesi dili değiştirir.
 - **Bir şey açılmazsa:** **Ayrıntılar → Hatalar** nedeni yazar. **Bağlantı yardımı** adım adım yol gösterir.
 
@@ -63,9 +63,9 @@ flowchart LR
 ```
 
 - **TLS katmanında çalışır.** İlk mesaj TLS kaydı veya TCP paketi düzeyinde bölünür. Dört yöntem sırayla denenir, işe yarayan hatırlanır. Adresler şifreli DNS ile çözülür.
-- **Ayarını geri verir.** Önceki proxy ayarı Windows DPAPI ile korunur. Zorla kapanmadan sonraki açılış yarım kalan ayarı onarır.
-- **Kurulum geri dönebilir.** Yeni sürüm açılamazsa dosyalar, kısayollar ve kayıtlar önceki hâline döner.
-- **Görüşmeyi korur.** Otomatik yakalama, sesli görüşme olasılığı gördüğünde Discord’a dokunmaz.
+- **Ayarını geri verir.** Önceki proxy ayarı Windows DPAPI ile korunur. Lite zorla kapanırsa sonraki açılışta önceki ayarı kurtarmayı dener.
+- **Kurulum geri dönebilir.** Yeni sürüm açılırken çökerse dosyaları, kısayolları ve kayıtları önceki hâline döndürmeyi dener. Dönemeyen bir şey kalırsa söyler.
+- **Görüşmeyi kesmemeye çalışır.** Discord’da görüşme belirtisi (açık UDP bağlantısı) görürse otomatik olarak yeniden başlatmaz.
 - **500’den fazla otomatik kontrol.** Yerel TLS sunucuları, sahte kayıt defteri, geçici süreçler ve ayrı bir Windows masaüstü kullanır.
 - **Dış paket kullanmaz.** Tek EXE 1 MB’ın altında kalır ve sınır her derlemede denetlenir.
 

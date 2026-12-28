@@ -15,9 +15,10 @@ Windows 11 (64 bit) için hazırlandı. Windows ".NET" isterse Microsoft'un .NET
 Desktop Runtime x64 dosyasını indirip kur, sonra Lite'ı yeniden aç:
 https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe
 
-Program dijital olarak imzalı değildir, Windows uyarı gösterebilir. Yalnızca
-github.com/Kaan-Mert/AltigecitLite adresinden indirdiysen "Ek bilgi > Yine de
-çalıştır"a bas. Emin değilsen açma.
+Program henüz dijital olarak imzalı değil, Windows bu yüzden uyarabilir. Önce
+dosyayı github.com/Kaan-Mert/AltigecitLite adresinden indirdiğini ve özetinin o
+sayfadaki SHA256SUMS.txt ile eşleştiğini kontrol et. Eminsen "Ek bilgi > Yine de
+çalıştır", değilsen çalıştırma.
 
 KULLANIM
 
@@ -25,7 +26,8 @@ KULLANIM
   önceki proxy ayarı geri gelir.
 - "Site listesini düzenle": her satıra bir alan adı yaz, kaydet, Lite'ı kapatıp
   yeniden aç.
-- "Discord'u otomatik yakala": yeni açılan Discord'u bir kez yeniden başlatır.
+- "Discord'u otomatik yakala": yeni açılan Discord'u gerekirse Lite'ın ayarıyla
+  yeniden başlatır.
 - Alttaki "English / Türkçe" düğmesi dili değiştirir.
 - Güncellemek için Lite'ı kapat, yeni ZIP'i ayıklayıp aynı yolla kur. Ayarların
   korunur.
@@ -58,9 +60,10 @@ site list", add its domain, then restart Lite.
 
 Built for Windows 11 (64-bit). If Windows asks for .NET, install the .NET 10 Desktop
 Runtime x64: https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe
-The app is not digitally signed. If you downloaded it from
-github.com/Kaan-Mert/AltigecitLite, choose "More info > Run anyway". If unsure, do
-not open it.
+The app is not digitally signed yet, so Windows may warn you. First check that you
+downloaded it from github.com/Kaan-Mert/AltigecitLite and that its hash matches
+SHA256SUMS.txt on that page. If you are sure, choose "More info > Run anyway". If
+not, do not run it.
 
 Minimize to keep Lite running. Closing it restores your previous Windows proxy
 setting. If Discord is stuck on its update screen, press "Open Discord".

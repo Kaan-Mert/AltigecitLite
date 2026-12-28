@@ -25,10 +25,14 @@ static class GuvenliDosya
             if (File.Exists(hedef))
             {
                 Tekrarla(() => File.Copy(hedef, Yedek(hedef), overwrite: true));
-                if (!File.ReadAllBytes(hedef).AsSpan().SequenceEqual(File.ReadAllBytes(Yedek(hedef))))
-                    throw new IOException(Dil.Sec("Önceki sürümün yedeği doğrulanamadı.", "Could not verify the backup of the previous version."));
+                Tekrarla(() =>
+                {
+                    if (!File.ReadAllBytes(hedef).AsSpan().SequenceEqual(File.ReadAllBytes(Yedek(hedef))))
+                        throw new IOException(Dil.Sec("Önceki sürümün yedeği doğrulanamadı.", "Could not verify the backup of the previous version."));
+                    File.Move(gecici, hedef, overwrite: true); // beklerken başkası değiştirdiyse üzerine yazma
+                });
             }
-            Tekrarla(() => File.Move(gecici, hedef, overwrite: true));
+            else Tekrarla(() => File.Move(gecici, hedef));
         }
         finally { Sil(gecici); }
     }
@@ -85,16 +89,18 @@ static class GuvenliDosya
         EventWaitHandle soru, EventWaitHandle yanit, TimeSpan? onaySuresi = null)
     {
         using var bitis = new ManualResetEvent(false) { SafeWaitHandle = new SafeWaitHandle(surec.Handle, ownsHandle: false) };
-        // PAC sorusunu okurken açılış süresini tüketme. Her aşamada süreç sonunu
-        // izle. Kullanıcı yanıtladıktan sonra normal gecikme sınırı tekrar geçerli.
-        int i = WaitHandle.WaitAny([olay, bitis, soru], sure);
-        if (i == 2)
+        // PAC sorusunu ya da bir hatayı okurken açılış süresini tüketme. Her aşamada süreç sonunu
+        // izle. Kullanıcı yanıtladıktan sonra normal gecikme sınırı tekrar geçerli, ikinci bir pencere de çıkabilir.
+        int i;
+        while ((i = WaitHandle.WaitAny([olay, bitis, soru], sure)) == 2)
         {
+            soru.Reset();
             // Süre dolarsa yalnızca kurucu beklemeyi bırakır. Uygulama kararı
             // kullanıcıya bırakır, açık bir sürecin dosyaları geri alınmaz.
             i = WaitHandle.WaitAny([olay, bitis, yanit], onaySuresi ?? TimeSpan.FromMinutes(5));
             if (i == WaitHandle.WaitTimeout) return HazirSonucu.OnayBekliyor;
-            if (i == 2) i = WaitHandle.WaitAny([olay, bitis], sure);
+            if (i != 2) break;
+            yanit.Reset();
         }
         if (i == 0 || olay.WaitOne(0)) return HazirSonucu.Hazir;
         if (i == WaitHandle.WaitTimeout) return HazirSonucu.Gecikti;

@@ -77,13 +77,15 @@ Discord’un güncelleyicisi PAC betiğine bakmaz. Sırasıyla `HTTPS_PROXY` de�
 - Üç dakikada en fazla üç otomatik yeniden başlatma yapılır.
 - Çalışan Discord’un belleğinden yalnızca dört proxy değişkeni alınır, gerisi atılır.
 
+Lite tam bu sırada kapatılırsa önce Discord’u proxy ayarı olmadan yeniden açar, sonra kapanır.
+
 **Discord’u aç** düğmesi, açık bir Discord varsa önce sorar. Elle yeniden başlatma görüşmeyi kesebilir.
 
 ## Kurulum ve geri dönüş
 
 1. Mevcut dosyalar, kısayollar ve kayıtlar okunur.
 2. Yeni EXE yan dosyaya yazılıp doğrulanır, eskisi yedeklenir ve yenisi tek adımda yerine konur.
-3. Yeni sürüm, penceresi çalışınca “hazır” sinyali verir. Sinyal vermeden kapanırsa her şey önceki hâline döner ve eski sürüm açılır.
+3. Yeni sürüm, penceresi çalışınca “hazır” sinyali verir. Sinyal vermeden beklenmedik biçimde kapanırsa değişiklikler geri alınır ve eski sürüm açılır. Geri alınamayan bir şey kalırsa adı gösterilir. Yeni sürüm açılamama nedenini kendisi söylediyse (ör. port dolu) ya da 15 saniyede açılmadıysa dosyalara dokunulmaz.
 
 Kaldırırken önce Windows’un proxy ayarı geri alınır. Alınamazsa hiçbir şey silinmez. Program dosyalarını, kaldırıcı kapandıktan sonra geçici klasördeki bir yardımcı siler. Yalnızca Lite’ın bilinen dosyaları silinir, tanınmayan dosyalara dokunulmaz.
 

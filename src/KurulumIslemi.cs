@@ -143,8 +143,7 @@ static class KurulumIslemi
             o.Adim("liste");
             if (liste != null)
             {
-                if (!Ayni(Oku(o.Liste), onceki.Liste)) throw new IOException(Dil.Sec("Kurulum sırasında site listesi değişti.", "The site list changed during installation."));
-                DosyaYaz(o.Liste, liste, onceki.Liste != null);
+                DosyaYaz(o.Liste, liste, onceki.Liste);
                 onceki.YazilanDosyalar[o.Liste] = liste;
             }
             for (int i = 0; i < o.Kisayollar.Length; i++)
@@ -157,8 +156,7 @@ static class KurulumIslemi
                 {
                     o.KisayolYap(taslak, o.Exe);
                     var icerik = File.ReadAllBytes(taslak);
-                    if (!Ayni(Oku(k), onceki.Kisayollar[k])) throw new IOException(Dil.Sec("Kısayol başka bir uygulamada değişti.", "Another app changed the shortcut."));
-                    GuvenliDosya.Tekrarla(() => File.Move(taslak, k, overwrite: onceki.Kisayollar[k] != null));
+                    YerineKoy(taslak, k, onceki.Kisayollar[k]);
                     onceki.YazilanDosyalar[k] = icerik;
                 }
                 finally { GuvenliDosya.Sil(taslak); }
@@ -188,13 +186,21 @@ static class KurulumIslemi
         }
     }
 
-    static void DosyaYaz(string yol, byte[] icerik, bool degistir)
+    // Yeni dosyayı virüs tarayıcısı kısa süre tutabilir: yeniden dene. Hedef her denemede beklenen içerikte olmalı (null: yok), beklerken
+    // başka bir programın yaptığı değişikliğin üzerine yazılmaz.
+    static void YerineKoy(string gecici, string yol, byte[]? beklenen) => GuvenliDosya.Tekrarla(() =>
+    {
+        if (!Ayni(Oku(yol), beklenen)) throw new IOException(string.Format(Dil.Sec("Kurulum sırasında bir dosya değişti: {0}", "A file changed during installation: {0}"), Path.GetFileName(yol)));
+        File.Move(gecici, yol, overwrite: beklenen != null);
+    });
+
+    static void DosyaYaz(string yol, byte[] icerik, byte[]? beklenen)
     {
         string gecici = yol + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
             File.WriteAllBytes(gecici, icerik);
-            GuvenliDosya.Tekrarla(() => File.Move(gecici, yol, overwrite: degistir)); // yeni dosyayı virüs tarayıcısı kısa süre tutabilir
+            YerineKoy(gecici, yol, beklenen);
         }
         finally { GuvenliDosya.Sil(gecici); }
     }
@@ -276,7 +282,8 @@ static class KurulumIslemi
             if (File.Exists(yol)) GuvenliDosya.Tekrarla(() => File.Delete(yol));
             return !File.Exists(yol);
         }
-        if (!Ayni(Oku(yol), onceki)) DosyaYaz(yol, onceki, true);
+        var simdiki = Oku(yol);
+        if (!Ayni(simdiki, onceki)) DosyaYaz(yol, onceki, simdiki);
         return Ayni(Oku(yol), onceki);
     }
 

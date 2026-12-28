@@ -95,6 +95,7 @@ static class Discord
     public static readonly List<DateTime> Otomatikler = []; // son otomatik yeniden başlatmalar
 
     public static bool Mesgul { get; private set; } // yeniden başlatma sürüyor
+    public static bool Kapaniyor; // Lite, süren yeniden başlatma bitince kapanacak
 
     static string Kok => Path.TrimEndingDirectorySeparator(Path.GetFullPath(Klasor));
 
@@ -233,7 +234,7 @@ static class Discord
     // bakışlarda, artık "yeni" olmasa da yakalanır. O arada kullanıcı görüşmeye girmiş olabilir: Discord'un UDP soketi varsa (sesi UDP ile gider) dokunulmaz; soket kalıcıysa bildirilip bırakılır.
     public static void Izle(int port, bool bilgisayarAcilisi = false)
     {
-        if (!Etkin || Mesgul || bizim is { HasExited: false }) return;
+        if (!Etkin || Mesgul || Kapaniyor || bizim is { HasExited: false }) return;
         var s = Listele();
         if (s.Count == 0) // başlatıcı kapanmış, asıl Discord henüz açılmamış olabilir: hatırlanan unutulmaz
         {
@@ -385,7 +386,7 @@ static class Discord
             if (kalan.Count > 0)
             {
                 Vazgec(kalan); // aynıları için tekrar tekrar deneme
-                throw new InvalidOperationException(KapatilamadiMesaji(kalan, yalnizBunlar != null));
+                throw new InvalidOperationException(KapatilamadiMesaji(kalan, false));
             }
             sonBaslatma = DateTime.Now;
             if (otomatik) Otomatikler.Add(sonBaslatma);
@@ -430,7 +431,11 @@ static class Discord
             }
             if (grup.Any(x => !izin.TryGetValue(x.Pid, out var y) || x.Baslama != y.Baslama
                 || !string.Equals(x.Yol, y.Yol, StringComparison.OrdinalIgnoreCase))) return (grup, Engel.Degisti, kapatildi);
-            if (grup.Count == 0) break;
+            if (grup.Count == 0)
+            {
+                if (otomatik) return (grup, Engel.Iptal, kapatildi); // kullanıcı Discord'dan kendisi çıktı: geri açma
+                break;
+            }
             var tutamaklar = new List<SafeProcessHandle>();
             bool eksildi = false;
             try
@@ -450,8 +455,9 @@ static class Discord
                 if (otomatik && !kapatildi && UdpDenetimi(grup.Select(x => x.Pid).ToHashSet()) != false) return (grup, Engel.Udp, kapatildi);
                 if (!grup.ToHashSet().SetEquals(Listele())) return (grup, Engel.Degisti, kapatildi);
                 if (otomatik && !kapatildi && !OtomatikIzleme) return (grup, Engel.Iptal, kapatildi);
-                kapatildi = true;
-                foreach (var h in tutamaklar) Surec.Bitir(h);
+                // Kapanmayan süreç Bekle'yi sürenin sonuna kadar tutar, sonraki tur olmaz. Yani sonraki turda yalnızca bunlardan az önce
+                // doğmuş süreçler görülür: görüşmede olamazlar, açılıştaki kısa UDP soketleri de işi yarıda bıraktırmamalı.
+                foreach (var h in tutamaklar) kapatildi |= Surec.Bitir(h);
                 foreach (var h in tutamaklar) Surec.Bekle(h, (int)(bitis - DateTime.UtcNow).TotalMilliseconds);
             }
             finally { foreach (var h in tutamaklar) h.Dispose(); }
@@ -477,7 +483,7 @@ static class Discord
         // Açılış seçenekleri klasik Discord'unkiler; Phoenix'in seçenekleri bilinmiyor, ona verilmez.
         string[] secenekler = bilgisayarAcilisi && Aile(exe) == Yapi.Klasik ? AcilisSecenekleri() : [];
         var b = new ProcessStartInfo(exe, secenekler) { WorkingDirectory = Path.GetDirectoryName(exe)! };
-        OrtamHazirla(b.Environment, port);
+        if (!Kapaniyor) OrtamHazirla(b.Environment, port); // kapanacak proxy'nin adresi verilirse Discord'un güncelleyicisi ona takılır
         Process yeni;
         try { yeni = Process.Start(b)!; }
         catch (System.ComponentModel.Win32Exception e) when (e.NativeErrorCode == 740) // yalnızca yönetici olarak açılabiliyor
@@ -488,7 +494,7 @@ static class Discord
         bizim?.Dispose();
         bizim = yeni;
         kontrolZamani = DateTime.Now + KontrolSuresi;
-        Bilgi?.Invoke(string.Format(Dil.Sec("Discord Altıgeçit Lite üzerinden açıldı ({0}, PID {1})", "Lite opened Discord ({0}, PID {1})"), Path.GetFileName(Path.GetDirectoryName(exe)), yeni.Id));
+        if (!Kapaniyor) Bilgi?.Invoke(string.Format(Dil.Sec("Discord Altıgeçit Lite üzerinden açıldı ({0}, PID {1})", "Lite opened Discord ({0}, PID {1})"), Path.GetFileName(Path.GetDirectoryName(exe)), yeni.Id));
     }
 
     // Yalnızca açılan Discord'un ortamı değişir; Windows'unki değil.

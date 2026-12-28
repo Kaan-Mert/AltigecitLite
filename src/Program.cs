@@ -301,6 +301,7 @@ sealed class Pencere : Form
                 if (onaylanan.Count > 0 && MessageBox.Show(this, Dil.Sec("Discord zaten açık. Kapatıp Altıgeçit Lite üzerinden yeniden açayım mı? Görüşmedeysen kesilir.", "Discord is already running. Restart it through Lite? This will disconnect any active call."),
                         "Altıgeçit Lite", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
                 if (IsDisposed) return; // soru açıkken tepsiden kapatıldı
+                elleAciliyor = true;
                 await Discord.YenidenBaslat(port, onaylanan: onaylanan);
             }
             catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException
@@ -310,7 +311,7 @@ sealed class Pencere : Form
                 Uyar(string.Format(Dil.Sec("Discord açılamadı: {0}", "Could not open Discord. {0}"), e.Message), bildirim: false); // ekran görüntüsünde de görünsün
                 MessageBox.Show(this, string.Format(Dil.Sec("Discord açılamadı: {0}", "Could not open Discord. {0}"), e.Message), "Altıgeçit Lite");
             }
-            finally { if (!IsDisposed) { izle.Start(); discord.Enabled = Discord.Etkin && !Discord.Mesgul; } }
+            finally { elleAciliyor = false; if (!IsDisposed) { izle.Start(); discord.Enabled = Discord.Etkin && !Discord.Mesgul; } }
         };
         var liste = new LiteDugme { Simge = Isaret.Liste, Margin = new Padding(0) };
         bool kaydedildi = false;
@@ -877,6 +878,27 @@ sealed class Pencere : Form
     }
 
     public bool OturumKapaniyor { get; private set; }
+    bool elleAciliyor; // "Discord'u aç" sürüyor (hata penceresi dahil)
+
+    // Kapatılan Discord'u yeniden açacak kod bu pencerenin mesaj döngüsünde çalışır. O bitmeden kapanırsa Discord kapalı kalır:
+    // pencere gizlenir, iş ve varsa hata penceresi bitince kapanır. Windows kapanıyorsa beklenmez.
+    // Başka programların yolladığı WM_CLOSE'u WinForms "Görev Yöneticisi" sayar: onda da beklenir.
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        if (e.Cancel || !Discord.Mesgul && !elleAciliyor || e.CloseReason == CloseReason.WindowsShutDown) return;
+        e.Cancel = true;
+        Hide();
+        if (Discord.Kapaniyor) return;
+        Discord.Kapaniyor = true;
+        BitinceKapat();
+    }
+
+    async void BitinceKapat()
+    {
+        while (Discord.Mesgul || elleAciliyor) await Task.Delay(50);
+        if (!IsDisposed) Close();
+    }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {

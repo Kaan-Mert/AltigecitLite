@@ -366,6 +366,28 @@ static class Test
             var d = KurulumIslemi.GeriAl(k.O, s.Onceki!);
             Kontrol("geri dönüş (1.5.4): EXE 0,7 sn kilitliyken de tamamlanıyor", d.Count == 0 && k.Dok() == once, string.Join(";", d));
         }
+        // 1.7.6: yeniden denerken dosyayı başka bir program değiştirdiyse onun değişikliği ezilmemeli.
+        foreach (string adim in new[] { "liste", "kisayol1", "exe" })
+        {
+            using var k = new Kok().Guncellemeye();
+            string hedef = adim == "liste" ? k.O.Liste : adim == "exe" ? k.O.Exe : k.O.Kisayollar[0];
+            Task? degistiren = null;
+            k.Adim = a =>
+            {
+                if (a != adim || degistiren != null) return;
+                Tut(hedef, 900, FileShare.ReadWrite);
+                degistiren = Task.Run(async () =>
+                {
+                    await Task.Delay(400);
+                    using var f = new FileStream(hedef, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+                    f.Write("baskasinin"u8);
+                });
+            };
+            var s = k.Kur();
+            degistiren!.Wait();
+            Kontrol($"kurulum (1.7.6): beklerken değişen dosyanın üzerine yazılmıyor ({adim})", s.Durum != KurulumIslemi.KurulumDurumu.Kuruldu
+                && File.ReadAllText(hedef) == "baskasinin", $"({s.Durum}, {s.Hata})");
+        }
         // 1.7.5: aynı durum kısayollarda ve site listesinde kurulumu durduruyordu.
         using (var k = new Kok().Guncellemeye())
         {
@@ -521,7 +543,7 @@ static class Test
                 && HazirSinyali.Ver(args));
             bool soruldu = soru.WaitOne(3000);
             var bekle = GuvenliDosya.HazirBekle(surec, olay, TimeSpan.FromMilliseconds(25), soru, yanit);
-            Kontrol("onay: kullanıcı yanıtı açılış süresini tüketmez", soruldu && sonuc.Result && yanit.WaitOne(0)
+            Kontrol("onay: kullanıcı yanıtı açılış süresini tüketmez", soruldu && sonuc.Result
                 && bekle == GuvenliDosya.HazirSonucu.Hazir);
             olay.Reset();
             yanit.Reset();
@@ -533,11 +555,29 @@ static class Test
             {
                 soru.Reset();
                 yanit.Reset();
-                using var cocuk = PowerShell($"[void][System.Threading.EventWaitHandle]::OpenExisting('{ad}-soru').Set(); exit {kod}");
+                using var cocuk = PowerShell($"$ErrorActionPreference = 'Stop'; if (-not [System.Threading.EventWaitHandle]::OpenExisting('{ad}-soru').Set()) {{ exit 9 }}; exit {kod}");
                 var gercek = GuvenliDosya.HazirBekle(cocuk, olay, TimeSpan.FromSeconds(15), soru, yanit, TimeSpan.FromSeconds(5));
-                Kontrol($"onay: yanıt sinyali gelmeden alt süreç çıkarsa kod {kod} tanınır", soru.WaitOne(0)
+                Kontrol($"onay: yanıt sinyali gelmeden alt süreç çıkarsa kod {kod} tanınır", !yanit.WaitOne(0)
                     && gercek == (kod == 1 ? GuvenliDosya.HazirSonucu.Coktu : GuvenliDosya.HazirSonucu.Baslatilamadi));
             }
+        }
+        // 1.7.6: onaydan sonra bir hata penceresi daha çıkabilir. İkincisi okunurken de süre işlememeli.
+        (olay, ad) = GuvenliDosya.HazirOlayi();
+        using (olay)
+        using (var soru = new EventWaitHandle(false, EventResetMode.ManualReset, ad + "-soru"))
+        using (var yanit = new EventWaitHandle(false, EventResetMode.ManualReset, ad + "-yanit"))
+        using (var surec = Process.GetCurrentProcess())
+        {
+            string[] args = ["--hazir", ad];
+            var iki = Task.Run(() =>
+            {
+                HazirSinyali.OnayBekle(args, () => { Thread.Sleep(150); return true; });
+                HazirSinyali.OnayBekle(args, () => { Thread.Sleep(2500); return false; });
+                HazirSinyali.Ver(args);
+            });
+            var s = GuvenliDosya.HazirBekle(surec, olay, TimeSpan.FromSeconds(1.2), soru, yanit);
+            iki.Wait();
+            Kontrol("onay: ikinci pencere de açılış süresini tüketmez", s == GuvenliDosya.HazirSonucu.Hazir, $"({s})");
         }
         Kontrol("hazır sinyali: geçersiz ad işaretlenmiyor", !HazirSinyali.Ver(["--hazir", @"Global\baska"]) && !HazirSinyali.Ver(["--hazir"]));
     }

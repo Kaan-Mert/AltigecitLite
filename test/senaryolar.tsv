@@ -541,3 +541,13 @@ arayuz	Arayüz: dolu düğmede klavye odağı görünür (gece)
 arayuz	Arayüz: kurulum penceresi X ile kapanır
 arayuz	Arayüz: güncelleme penceresi X ile kapanır, düğmesi Update yazar
 arayuz	Arayüz: günlük son satırı atarken boş satır bırakmaz
+kurulum	Kurulum: kurulum (1.7.6): beklerken değişen dosyanın üzerine yazılmıyor (liste)
+kurulum	Kurulum: kurulum (1.7.6): beklerken değişen dosyanın üzerine yazılmıyor (kisayol1)
+kurulum	Kurulum: kurulum (1.7.6): beklerken değişen dosyanın üzerine yazılmıyor (exe)
+kurulum	Kurulum: onay: ikinci pencere de açılış süresini tüketmez
+arayuz	Arayüz: Discord yeniden başlatılırken pencere bitmesini bekleyip kapanır (çarpı)
+arayuz	Arayüz: Discord yeniden başlatılırken pencere bitmesini bekleyip kapanır (WM_CLOSE)
+arayuz	Arayüz: bekleyen yeniden başlatma Windows'un kapanmasını engellemez
+discord 8	Discord: Lite kapanırken yeniden açılan Discord proxy ayarı olmadan açılıyor
+discord 8	Discord: kullanıcının kapattığı Discord otomatik yolda geri açılmıyor
+discord 8	Discord: kapanmayan Discord için yeniden denenecek denmiyor

@@ -51,6 +51,8 @@ static class ArayuzTesti
         return sonuc;
     }
 
+    [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+    static extern nint SendMessage(nint pencere, int mesaj, nint w, nint l);
     [DllImport("user32.dll", EntryPoint = "PostMessageW")]
     static extern bool PostMessage(nint pencere, int mesaj, nint w, nint l);
 
@@ -428,6 +430,30 @@ static class ArayuzTesti
             ana.Close();
             Application.DoEvents();
             Kontrol("geçiş sürerken pencere güvenle kapanır", panel.IsDisposed);
+            // 1.7.6: Discord'u yeniden açacak kod pencerenin döngüsünde çalışır. O bitmeden kapanırsa Discord kapalı kalıyordu.
+            // Çarpı (WM_SYSCOMMAND) ile başka programların ve Görev Yöneticisi'nin yolladığı WM_CLOSE'u WinForms ayrı nedenler sayar.
+            foreach (var (kapatma, mesaj, ek) in new[] { ("çarpı", 0x112, 0xF060), ("WM_CLOSE", 0x10, 0), ("oturum", 0, 0) })
+            {
+                using var kapanan = new Pencere(8899, false, true, siteler.Bilgi, () => siteler.Bilgi);
+                var mesgul = typeof(Discord).GetProperty(nameof(Discord.Mesgul))!;
+                CloseReason? neden = null;
+                kapanan.FormClosing += (_, e) => neden ??= e.CloseReason;
+                kapanan.Show();
+                mesgul.SetValue(null, true);
+                if (mesaj == 0)
+                {
+                    bool izin = SendMessage(kapanan.Handle, 0x11, 0, 0) != 0; // WM_QUERYENDSESSION
+                    mesgul.SetValue(null, false);
+                    Kontrol("bekleyen yeniden başlatma Windows'un kapanmasını engellemez", izin && !Discord.Kapaniyor);
+                    continue;
+                }
+                SendMessage(kapanan.Handle, mesaj, ek, 0);
+                Application.DoEvents();
+                bool bekledi = !kapanan.IsDisposed && !kapanan.Visible && Discord.Kapaniyor;
+                mesgul.SetValue(null, false);
+                Kontrol($"Discord yeniden başlatılırken pencere bitmesini bekleyip kapanır ({kapatma})\t({neden})", bekledi && Bekle(() => kapanan.IsDisposed));
+                Discord.Kapaniyor = false;
+            }
             Dil.Ingilizce = true;
             foreach (float oran in new[] { 1.5f, 2f })
             {

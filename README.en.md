@@ -29,7 +29,7 @@ Built for and tested on Windows 11 (64-bit).
 | If you see this | Do this |
 | --- | --- |
 | Windows asks for “.NET” | Download and install [.NET 10 Desktop Runtime x64](https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe) from Microsoft, then open Lite again. |
-| “Windows protected your PC” | The app is not digitally signed. If you downloaded it from this page, choose **More info → Run anyway**. If unsure, do not open it. [Verify the download](SECURITY.md#paket-doğrulama) |
+| “Windows protected your PC” | The app is not digitally signed yet, so Windows may warn you. First check that you downloaded it from this page and that [its hash matches](SECURITY.md#paket-doğrulama). If you are sure, choose **More info → Run anyway**. If not, do not run it. |
 | Discord is stuck on its update screen | Press **Open Discord** in the Lite window. |
 
 “Download ZIP” under the green **Code** button downloads the source code, not the app. All versions are on the [Releases](https://github.com/Kaan-Mert/AltigecitLite/releases) page.
@@ -38,7 +38,7 @@ Built for and tested on Windows 11 (64-bit).
 
 - **Minimize:** Lite keeps running in the tray. **Close:** Lite exits and restores your previous Windows proxy setting.
 - **Edit site list:** Enter one domain per line, save, then restart Lite. Subdomains are included. A single `*` matches every site.
-- **Auto-detect Discord:** Restarts a newly opened Discord once. You can turn it off if you only use a browser.
+- **Auto-detect Discord:** Restarts a newly opened Discord with Lite’s settings when needed. You can turn it off if you only use a browser.
 - **Sun and moon:** Switch between day and night. The **English / Türkçe** button changes the language.
 - **If something does not open:** **Details → Errors** shows the reason. **Connection help** guides you through the checks.
 
@@ -56,9 +56,9 @@ flowchart LR
 ```
 
 - **Works at the TLS layer.** The first message is split at TLS record or TCP segment level. Four methods are tried in order and the working one is remembered. Names are resolved over encrypted DNS.
-- **Restores your settings.** The previous proxy setting is protected with Windows DPAPI. After a forced exit, the next launch repairs what was left behind.
-- **Installation can roll back.** If a new version fails to start, files, shortcuts and registry entries return to their previous state.
-- **Protects calls.** Auto-detect leaves Discord alone when a voice call may be active.
+- **Restores your settings.** The previous proxy setting is protected with Windows DPAPI. After a forced exit, the next launch tries to recover it.
+- **Installation can roll back.** If a new version crashes on startup, setup tries to restore the previous files, shortcuts and registry entries. It tells you if anything could not be restored.
+- **Tries not to interrupt calls.** If Discord shows signs of a voice call (an open UDP socket), it is not restarted automatically.
 - **More than 500 automated checks.** They use local TLS servers, a fake registry, temporary processes and a separate Windows desktop.
 - **No external packages.** The single executable stays below 1 MB, enforced on every build.
 
